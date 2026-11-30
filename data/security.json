@@ -1,6 +1,26 @@
 {
-  "updated": "2026-11-29T20:56:31.946526+00:00",
+  "updated": "2026-11-30T02:33:37.877317+00:00",
   "cves": [
+    {
+      "id": "CVE-2026-124305",
+      "published": "2026-11-30T00:17:59.243",
+      "modified": "2026-11-30T00:17:59.243",
+      "description": "Net::Server::PreFork versions through 2.018 for Perl let local users stop the server accepting connections by locking a lock_file that other users can read.\n\nWith lock_file set, each PreFork and PreForkSimple child opens the file for writing with default permissions, mode 0666 less the umask, which is usually readable by other users. Outside Windows the children serialize accept with an exclusive flock on that file, and flock needs only a read-only handle.\n\nA local user who can open the file and hold the lock keeps every child from accepting connections for as long as they hold it. A server without lock_file uses a temporary lock file with mode 0600 and is not affected.",
+      "vendors": [
+        "Microsoft"
+      ],
+      "products": [],
+      "cpes": [],
+      "cvss": {
+        "score": null,
+        "severity": "UNKNOWN",
+        "vector": null
+      },
+      "kev": false,
+      "signals": [],
+      "priority": "P4",
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-124305"
+    },
     {
       "id": "CVE-2026-138406",
       "published": "2026-11-29T19:17:02.237",
@@ -42938,28 +42958,6 @@
       ],
       "priority": "P3",
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-96983"
-    },
-    {
-      "id": "CVE-2026-96980",
-      "published": "2026-11-10T19:22:20.740",
-      "modified": "2026-11-11T02:17:24.673",
-      "description": "Out-of-bounds read in Windows DNS allows an authorized attacker to disclose information over a network.",
-      "vendors": [
-        "Microsoft"
-      ],
-      "products": [],
-      "cpes": [],
-      "cvss": {
-        "score": 4.9,
-        "severity": "MEDIUM",
-        "vector": "CVSS:3.1/AV:N/AC:L/PR:H/UI:N/S:U/C:H/I:N/A:N"
-      },
-      "kev": false,
-      "signals": [
-        "REMOTE"
-      ],
-      "priority": "P3",
-      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-96980"
     }
   ],
   "kev": [
@@ -44776,7 +44774,7 @@
     "total_relevant_cves": 1000,
     "critical": 95,
     "high": 470,
-    "medium": 384,
+    "medium": 383,
     "kev": 6,
     "p1": 49,
     "p2": 517
