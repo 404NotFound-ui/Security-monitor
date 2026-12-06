@@ -1,6 +1,150 @@
 {
-  "updated": "2026-12-05T18:39:44.507734+00:00",
+  "updated": "2026-12-06T00:34:49.700062+00:00",
   "cves": [
+    {
+      "id": "CVE-2026-47855",
+      "published": "2026-12-03T08:17:39.747",
+      "modified": "2026-12-05T23:18:41.250",
+      "description": "On Windows the minion uses TCP loopback for its local event bus, and any local process could connect and inject events without authentication. The minion acted on manage_schedule events without verifying where they came from. A low-privileged local user on Windows can add and run scheduled jobs under the minion's service account, which is typically SYSTEM, leading to local privilege escalation.",
+      "vendors": [
+        "Microsoft"
+      ],
+      "products": [],
+      "cpes": [],
+      "cvss": {
+        "score": 7.8,
+        "severity": "HIGH",
+        "vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H"
+      },
+      "kev": false,
+      "signals": [
+        "PRIVILEGE_ESCALATION"
+      ],
+      "priority": "P2",
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-47855"
+    },
+    {
+      "id": "CVE-2026-143464",
+      "published": "2026-12-05T03:19:59.050",
+      "modified": "2026-12-05T23:18:35.217",
+      "description": "In the Linux kernel, the following vulnerability has been resolved:\n\narm64: dts: ti: k3-am62d2-evm: Fix wkup R5F memory region size\n\nThe wkup_r5fss0_core0_memory_region was reserved with only\n0x0f00000 but the MCU SDK linker for the wkup R5F firmware on\nAM62A defines the DM code/data DDR footprint differently:\n\n    /* DDR for DM R5F code/data [ size 27 MiB + 364 KB ] */\n    DDR                         : ORIGIN = 0x9CAA5000 LENGTH = 0x1B5B000\n\nwhich results in an end at 0x9e600000. For this memory region which\nstarts at 0x9c900000 this means a length of:\n\n    0x9e600000 - 0x9c900000 = 0x1d00000\n\nAM62A additionally has a second DM firmware for edgeai whose highest\nsection end address reaches 0x9e700000, so the region should end there:\n\n    0x9e700000 - 0x9c900000 = 0x1e00000",
+      "vendors": [
+        "Microsoft"
+      ],
+      "products": [],
+      "cpes": [],
+      "cvss": {
+        "score": 7.3,
+        "severity": "HIGH",
+        "vector": "CVSS:3.1/AV:L/AC:L/PR:N/UI:N/S:U/C:L/I:L/A:H"
+      },
+      "kev": false,
+      "signals": [],
+      "priority": "P2",
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143464"
+    },
+    {
+      "id": "CVE-2026-143463",
+      "published": "2026-12-05T03:19:58.940",
+      "modified": "2026-12-05T23:18:35.057",
+      "description": "In the Linux kernel, the following vulnerability has been resolved:\n\narm64: dts: ti: k3-am62a7-sk: Fix wkup R5F memory region size\n\nThe wkup_r5fss0_core0_memory_region was reserved with only\n0x0f00000 but the MCU SDK linker for the wkup R5F firmware on\nAM62A defines the DM code/data DDR footprint differently:\n\n    /* DDR for DM R5F code/data [ size 27 MiB + 364 KB ] */\n    DDR                         : ORIGIN = 0x9CAA5000 LENGTH = 0x1B5B000\n\nwhich results in an end at 0x9e600000. For this memory region which\nstarts at 0x9c900000 this means a length of:\n\n    0x9e600000 - 0x9c900000 = 0x1d00000\n\nAM62A additionally has a second DM firmware for edgeai whose highest\nsection end address reaches 0x9e700000, so the region should end there:\n\n    0x9e700000 - 0x9c900000 = 0x1e00000",
+      "vendors": [
+        "Microsoft"
+      ],
+      "products": [],
+      "cpes": [],
+      "cvss": {
+        "score": 7.3,
+        "severity": "HIGH",
+        "vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:L/I:H/A:H"
+      },
+      "kev": false,
+      "signals": [],
+      "priority": "P2",
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143463"
+    },
+    {
+      "id": "CVE-2026-143417",
+      "published": "2026-12-05T03:19:52.913",
+      "modified": "2026-12-05T23:18:34.227",
+      "description": "In the Linux kernel, the following vulnerability has been resolved:\n\nntfs: write MFT folios through mapped I/O units\n\nReplace the legacy MFT folio writeback loop with a mapped I/O-unit\nwriteback path. Map the I/O units covering selected records under the\nrunlist lock and submit them through an aggregate parent BIO with optional\nchained child BIOs.\n\nDefer transient mapping failures, preserve partial-progress redirty\nsemantics, and complete folio writeback from aggregate parent completion.\n\nDo not set defer for records that generic writeback does not own. Dirty\nFILE records remain under direct inode writeback. other rejected records\nand the special $MFT extent are skipped rather than treated as transient\nfailures.",
+      "vendors": [
+        "Apple"
+      ],
+      "products": [],
+      "cpes": [],
+      "cvss": {
+        "score": 7.8,
+        "severity": "HIGH",
+        "vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H"
+      },
+      "kev": false,
+      "signals": [],
+      "priority": "P2",
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143417"
+    },
+    {
+      "id": "CVE-2026-121838",
+      "published": "2026-12-03T02:18:51.420",
+      "modified": "2026-12-05T23:18:30.400",
+      "description": "IBM AIX 7.2, and 7.3 and VIOS 4.1 could allow a local attacker to execute arbitrary code due to untrusted search path.",
+      "vendors": [
+        "Apple"
+      ],
+      "products": [],
+      "cpes": [],
+      "cvss": {
+        "score": 6.7,
+        "severity": "MEDIUM",
+        "vector": "CVSS:3.1/AV:L/AC:L/PR:H/UI:N/S:U/C:H/I:H/A:H"
+      },
+      "kev": false,
+      "signals": [],
+      "priority": "P3",
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-121838"
+    },
+    {
+      "id": "CVE-2026-119106",
+      "published": "2026-12-03T02:18:50.697",
+      "modified": "2026-12-05T23:18:28.967",
+      "description": "IBM AIX 7.2, and 7.3 and VIOS 4.1 could allow a remote attacker to execute arbitrary code due to a heap-based buffer overflow.",
+      "vendors": [
+        "Apple"
+      ],
+      "products": [],
+      "cpes": [],
+      "cvss": {
+        "score": 9.8,
+        "severity": "CRITICAL",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"
+      },
+      "kev": false,
+      "signals": [
+        "REMOTE"
+      ],
+      "priority": "P1",
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-119106"
+    },
+    {
+      "id": "CVE-2026-110471",
+      "published": "2026-12-03T12:17:58.823",
+      "modified": "2026-12-05T23:18:28.743",
+      "description": "Concurrent Execution using Shared Resource with Improper Synchronization ('Race Condition') vulnerability in Apache Camel PQC component.\n\n\n\nThis issue affects Apache Camel: from 4.12.0 before 4.18.6, from 4.19.0 before 4.22.2, from 4.23.0 before 4.24.0.\n\n\n\nThe key encapsulation operations of the camel-pqc component, including the hybrid ones, and the PQC data format used a single javax.crypto.KeyGenerator instance, and the hybrid operations a single KeyAgreement instance, for every exchange without synchronizing access. A key encapsulation KeyGenerator is stateful and is not thread safe: it is initialised either to generate an encapsulation or to extract one, and then produces its result from that state. With concurrent exchanges sharing one instance, the initialisation of one operation and the generation of another interleave, so an operation can return the encapsulation and the secret key that belong to another exchange, which leaves data encrypted under a secret that another party holds, or it can fail. In the hybrid operations the classical key agreement keeps the combined secret unknown to the other party, so the outcome there is a failed exchange. The data format is affected in its default configuration, and so is a KeyGenerator registered as a bean, which is autowired into every pqc endpoint. Reaching it requires concurrent traffic through the same endpoint or data format, which is the ordinary condition for a Camel route under load.\n\n\n\nUpgrade to Apache Camel 4.24.0, which fixes the issue. Users on the 4.22.x LTS release stream should upgrade to 4.22.2. Users on the 4.18.x LTS release stream should upgrade to 4.18.6. The fixed releases use a new KeyGenerator (and, for the hybrid operations, a new KeyAgreement) for every operation when Camel creates the instance itself, and a configured instance is used by one exchange at a time. For deployments that cannot upgrade immediately, restrict the affected route to a single concurrent consumer so that no two exchanges use the instance at once.",
+      "vendors": [
+        "Microsoft"
+      ],
+      "products": [],
+      "cpes": [],
+      "cvss": {
+        "score": 4.8,
+        "severity": "MEDIUM",
+        "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:L/I:N/A:L"
+      },
+      "kev": false,
+      "signals": [],
+      "priority": "P3",
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-110471"
+    },
     {
       "id": "CVE-2026-136023",
       "published": "2026-12-05T09:17:20.203",
@@ -48719,166 +48863,6 @@
       "signals": [],
       "priority": "P2",
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-128049"
-    },
-    {
-      "id": "CVE-2026-125711",
-      "published": "2026-11-13T06:16:54.143",
-      "modified": "2026-11-13T15:45:24.843",
-      "description": "The Widgets for Google Reviews WordPress plugin before 14.3, WP Tripadvisor Review Widgets WordPress plugin before 14.3, Widgets for Booking.com Reviews WordPress plugin before 14.3, Widgets for Reviews & Recommendations WordPress plugin before 14.3, Widgets for Airbnb Reviews WordPress plugin before 14.3, Widgets for Yelp Reviews WordPress plugin before 14.3, Widgets for Amazon Reviews WordPress plugin before 14.3, Widgets for Thumbtack Reviews WordPress plugin before 14.3, Widgets for Ebay Reviews WordPress plugin before 14.3, Widgets for Zillow Reviews WordPress plugin before 14.3, Widgets for Capterra Reviews WordPress plugin before 14.3, Widgets for Expedia Reviews WordPress plugin before 14.3, Widgets for Opentable Reviews WordPress plugin before 14.3, Widgets for WordPress Reviews WordPress plugin before 14.3, Widgets for Hotels.com Reviews WordPress plugin before 14.3, Review Widgets for Szallas.hu WordPress plugin before 14.3, Widgets for AliExpress Reviews WordPress plugin before 14.3, Widgets for Árukereső Reviews WordPress plugin before 14.3, Widgets for Foursquare Reviews WordPress plugin before 14.3, Widgets for Alibaba Reviews WordPress plugin before 14.3, Widgets for SourceForge Reviews WordPress plugin before 14.3 do not sanitise and escape the connected business details before outputting them in their review widgets, which could allow users with the Editor role and above to perform Stored Cross-Site Scripting attacks even when the unfiltered_html capability is disallowed (for example in a multisite setup).",
-      "vendors": [
-        "Apple"
-      ],
-      "products": [],
-      "cpes": [],
-      "cvss": {
-        "score": null,
-        "severity": "UNKNOWN",
-        "vector": null
-      },
-      "kev": false,
-      "signals": [],
-      "priority": "P4",
-      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-125711"
-    },
-    {
-      "id": "CVE-2026-126902",
-      "published": "2026-11-11T23:17:20.000",
-      "modified": "2026-11-13T15:44:51.133",
-      "description": "Incorrect reference resolution in Browser in Google Chrome on on Mac prior to 157.0.8103.78 allowed a remote attacker who had compromised the renderer process to execute arbitrary code outside the sandbox via a crafted HTML page. (Chromium security severity: High)",
-      "vendors": [
-        "Apple"
-      ],
-      "products": [
-        {
-          "vendor": "Apple",
-          "product": "macos",
-          "version": "-",
-          "cpe": "cpe:2.3:o:apple:macos:-:*:*:*:*:*:*:*"
-        }
-      ],
-      "cpes": [
-        "cpe:2.3:a:google:chrome:*:*:*:*:*:*:*:*",
-        "cpe:2.3:o:apple:macos:-:*:*:*:*:*:*:*"
-      ],
-      "cvss": {
-        "score": 7.5,
-        "severity": "HIGH",
-        "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:H/I:H/A:H"
-      },
-      "kev": false,
-      "signals": [
-        "REMOTE"
-      ],
-      "priority": "P2",
-      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-126902"
-    },
-    {
-      "id": "CVE-2026-96437",
-      "published": "2026-11-10T22:21:17.753",
-      "modified": "2026-11-13T15:17:57.120",
-      "description": "The ai-azure-content-safety plugin in Kong Gateway Enterprise skips inspection of request bodies larger than the in-memory body buffer, allowing prompts to bypass input content-safety checks.",
-      "vendors": [
-        "Microsoft"
-      ],
-      "products": [],
-      "cpes": [],
-      "cvss": {
-        "score": 8.2,
-        "severity": "HIGH",
-        "vector": "CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:N/VC:N/VI:H/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X"
-      },
-      "kev": false,
-      "signals": [],
-      "priority": "P2",
-      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-96437"
-    },
-    {
-      "id": "CVE-2026-66335",
-      "published": "2026-11-10T17:17:46.873",
-      "modified": "2026-11-13T15:17:55.890",
-      "description": "AMI APTIOV contains vulnerabilities in BIOS where\nprivileged users may cause the “Heap-based Buffer Overflow” by local access.\nSuccessful exploitation of this vulnerability may lead to a denial of service\nduring firmware update processing, such as a crash or failed update if the\nout-of-bounds write hits unmapped memory. It could also impact Confidentiality,\nIntegrity, and Availability.",
-      "vendors": [
-        "Apple"
-      ],
-      "products": [],
-      "cpes": [],
-      "cvss": {
-        "score": 6.8,
-        "severity": "MEDIUM",
-        "vector": "CVSS:4.0/AV:L/AC:L/AT:N/PR:H/UI:N/VC:N/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X"
-      },
-      "kev": false,
-      "signals": [
-        "DOS"
-      ],
-      "priority": "P3",
-      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-66335"
-    },
-    {
-      "id": "CVE-2026-66334",
-      "published": "2026-11-10T17:17:46.733",
-      "modified": "2026-11-13T15:17:55.760",
-      "description": "AMI APTIOV contains vulnerabilities in BIOS where\nprivileged users may cause the “Out-of-Bounds Write” by\nlocal access. Successful exploitation of this vulnerability may lead to a\ndenial of service during firmware update processing, such as a crash or failed\nupdate if the out-of-bounds write hits unmapped memory. It could also impact Integrity, and Availability.",
-      "vendors": [
-        "Apple"
-      ],
-      "products": [],
-      "cpes": [],
-      "cvss": {
-        "score": 6.8,
-        "severity": "MEDIUM",
-        "vector": "CVSS:4.0/AV:L/AC:L/AT:N/PR:H/UI:N/VC:N/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X"
-      },
-      "kev": false,
-      "signals": [
-        "DOS"
-      ],
-      "priority": "P3",
-      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-66334"
-    },
-    {
-      "id": "CVE-2026-66333",
-      "published": "2026-11-10T17:17:46.603",
-      "modified": "2026-11-13T15:17:55.643",
-      "description": "AMI APTIOV contains vulnerabilities in BIOS where\nprivileged users may cause the “Out-of-Bounds Read” by\nlocal access. Successful exploitation of this vulnerability may lead to a\ndenial of service during firmware update processing, such as a crash or failed\nupdate if the out-of-bounds read hits unmapped memory. It could also impact\nConfidentiality, and Availability.",
-      "vendors": [
-        "Apple"
-      ],
-      "products": [],
-      "cpes": [],
-      "cvss": {
-        "score": 4.8,
-        "severity": "MEDIUM",
-        "vector": "CVSS:4.0/AV:L/AC:L/AT:N/PR:L/UI:N/VC:L/VI:N/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X"
-      },
-      "kev": false,
-      "signals": [
-        "DOS"
-      ],
-      "priority": "P3",
-      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-66333"
-    },
-    {
-      "id": "CVE-2026-56971",
-      "published": "2026-11-10T20:19:17.330",
-      "modified": "2026-11-13T15:17:51.753",
-      "description": "In AudioSession::SendInternalEvent of AudioSession.cpp, there is a possible Double Free due to a logic error in the code. This could lead to remote code execution with no additional execution privileges needed. User interaction is not needed for exploitation.",
-      "vendors": [
-        "Apple"
-      ],
-      "products": [],
-      "cpes": [],
-      "cvss": {
-        "score": 9.8,
-        "severity": "CRITICAL",
-        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"
-      },
-      "kev": false,
-      "signals": [
-        "RCE"
-      ],
-      "priority": "P1",
-      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-56971"
     }
   ],
   "kev": [
@@ -50700,10 +50684,10 @@
   "statistics": {
     "total_relevant_cves": 1000,
     "critical": 97,
-    "high": 517,
-    "medium": 345,
+    "high": 519,
+    "medium": 344,
     "kev": 4,
     "p1": 56,
-    "p2": 559
+    "p2": 561
   }
 }
