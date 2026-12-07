@@ -1,6 +1,487 @@
 {
-  "updated": "2026-12-06T23:26:02.717353+00:00",
+  "updated": "2026-12-07T04:27:25.223736+00:00",
   "cves": [
+    {
+      "id": "CVE-2026-145357",
+      "published": "2026-12-04T22:18:16.690",
+      "modified": "2026-12-07T03:18:25.103",
+      "description": "Metorial Platform from commit 7d5d360 before 8cfba7b contains an egress policy bypass vulnerability that allows authenticated tenant users to send OAuth secrets to blocked hosts by abusing the direct-egress OAuth token handling in oauthUtils.ts. Attackers can create a remote OAuth connection whose refreshAccessToken calls skip assertUrlAllowedByEgressPolicy, or redirect exchangeCodeForTokens via cross-host 307/308 responses, exfiltrating client secrets, refresh tokens, and authorization codes.",
+      "vendors": [
+        "Microsoft"
+      ],
+      "products": [],
+      "cpes": [],
+      "cvss": {
+        "score": 2.3,
+        "severity": "LOW",
+        "vector": "CVSS:4.0/AV:N/AC:H/AT:P/PR:L/UI:N/VC:L/VI:N/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X"
+      },
+      "kev": false,
+      "signals": [],
+      "priority": "P4",
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-145357"
+    },
+    {
+      "id": "CVE-2026-143728",
+      "published": "2026-12-07T02:18:45.507",
+      "modified": "2026-12-07T02:18:45.507",
+      "description": "In the Linux kernel, the following vulnerability has been resolved:\n\nbtrfs: fix a race between reflink and compressed writes\n\n[BUG]\nThere is a bug report with a reproducer that can lead to transaction\nabort. The reproducer requires either large folios or page size larger\nthan block size and compression:\n\n BTRFS info (device dm-2): use zstd compression, level 3\n ------------[ cut here ]------------\n WARNING: fs/btrfs/extent_map.c:443 at btrfs_unpin_extent_cache+0x12a/0x1a0 [btrfs], CPU#0: kworker/u41:1/1073\n CPU: 0 UID: 0 PID: 1073 Comm: kworker/u41:1 Tainted: G        W   E       7.3.0-rc7-custom+ #111 PREEMPT(full)  181cfbec4e757bdd6c595e90a917484279074a92\n Workqueue: btrfs-endio-write btrfs_work_helper [btrfs]\n RIP: 0010:btrfs_unpin_extent_cache+0x12a/0x1a0 [btrfs]\n Call Trace:\n  <TASK>\n  btrfs_finish_one_ordered+0x8f9/0xce0 [btrfs 78b39de6ff5f8aabf4d2477512804f86456deeca]\n  btrfs_work_helper+0xc5/0x3a0 [btrfs 78b39de6ff5f8aabf4d2477512804f86456deeca]\n  process_scheduled_works+0x20b/0x480\n  worker_thread+0x1f7/0x2f0\n  kthread+0x101/0x130\n  ret_from_fork+0xd9/0x250\n  ret_from_fork_asm+0x11/0x20\n  </TASK>\n ---[ end trace 0000000000000000 ]---\n BTRFS warning (device dm-2): found extent map for inode 257 (root 5) with unexpected start offset 8192 when unpinning extent range [4096, 12288), generation 12\n ------------[ cut here ]------------\n WARNING: fs/btrfs/inode.c:3321 at btrfs_finish_one_ordered+0xc4b/0xce0 [btrfs], CPU#0: kworker/u41:1/1073\n CPU: 0 UID: 0 PID: 1073 Comm: kworker/u41:1 Tainted: G        W   E       7.3.0-rc7-custom+ #111 PREEMPT(full)  181cfbec4e757bdd6c595e90a917484279074a92\n Workqueue: btrfs-endio-write btrfs_work_helper [btrfs]\n RIP: 0010:btrfs_finish_one_ordered+0xc4b/0xce0 [btrfs]\n Call Trace:\n  <TASK>\n  btrfs_work_helper+0xc5/0x3a0 [btrfs 78b39de6ff5f8aabf4d2477512804f86456deeca]\n  process_scheduled_works+0x20b/0x480\n  worker_thread+0x1f7/0x2f0\n  kthread+0x101/0x130\n  ret_from_fork+0xd9/0x250\n  ret_from_fork_asm+0x11/0x20\n  </TASK>\n ---[ end trace 0000000000000000 ]---\n BTRFS error (device dm-2 state A): Transaction 12 aborted (-EUCLEAN)\n BTRFS: error (device dm-2 state A) in btrfs_finish_one_ordered:3321: errno=-117 Filesystem corrupted\n\n[CAUSE]\n\nThere is a race between compressed write and regular write inside the\nsame folio, that can lead to incorrect PAGECACHE_TAG_DIRTY tag to be\ncleared too early.\n\nIn this example, we have a large folio containing 8 pages (4K page size,\n4K block size), with the following layout:\n\n  0        8K        16K        24K        32K\n      |//////////|          |///|\n\nWhere [4K, 12K) is dirty, and [20K, 24K) is also dirty.\n\n        Writeback                 |        Compression worker\n----------------------------------+------------------------------------\nwritepage_delalloc()              |\n|- run_delalloc_compressed()      |\n|  |  Queueing [4K, 12K) for      |\n|  |  compression.                |\n|  \\- btrfs_queue_work()          |\n|                                 | compress_file_range()\n|                                 | |- extent_range_clear_dirty_for_io()\n|                                 |    \\- btrfs_folio_clamp_clear_dirty()\n|                                 |       Now range [4K, 12K) is no longer\n|                                 |       dirty, but also without an OE.\n\\- run_delalloc_cow()             |\n   |  For the [20K, 24K)          |\n   \\- submit_one_sector()         |\n      |- btrfs_folio_clear_dirty()|\n      |  Since [20K, 24K) is the  |\n      |  last dirty block, the    |\n      |  folio is no longer dirty |\n      |                           |\n      |- btrfs_folio_set_writeback()\n         Since the folio is no    |\n\t longer dirty, the        |\n\t PAGECACHE_TAG_DIRTY tag  |\n\t is also cleared.         |\n\nThe above race will lead to a 32K folio that contains [4K, 12K) range\nthat is still under compression (and should still be counted dirty), but\nwithout an OE.\n\nThen later in the reflink:\n\n        Reflink                   |        Compression\n---truncated---",
+      "vendors": [
+        "Apple"
+      ],
+      "products": [],
+      "cpes": [],
+      "cvss": {
+        "score": null,
+        "severity": "UNKNOWN",
+        "vector": null
+      },
+      "kev": false,
+      "signals": [],
+      "priority": "P4",
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143728"
+    },
+    {
+      "id": "CVE-2026-143716",
+      "published": "2026-12-07T02:18:44.190",
+      "modified": "2026-12-07T02:18:44.190",
+      "description": "In the Linux kernel, the following vulnerability has been resolved:\n\nx86/efi: Disregard the INITRD and MEMATTR config tables after kexec\n\nWhen the EFI stub loads the initrd itself, it describes its location and\nsize to the core kernel via a LINUX_EFI_INITRD_MEDIA_GUID configuration\ntable, which is allocated from EFI loader data, just like the initrd.\nOn x86, the stub passes the same information via boot_params as well,\nwhich takes precedence, but the core kernel will fall back to the INITRD\nconfig table if boot_params does not describe an initrd.\n\nThe EFI configuration table array is passed on to kexec'd kernels as-is,\nand so a kexec'd kernel that is booted without an initrd will pick up\nthe INITRD config table that was installed during the original boot, and\nuse the initrd it describes, which no longer exists at that point.\n\nCommit 6e62d1c6f2c7 (\"efi: Wipe INITRD config table from memory after\nconsumption\") mitigated this by wiping the base and size fields of the\ntable once it has been consumed. However, the memory holding the table\nis released to the page allocator as well, and so it may have been\nreused by the time the kexec occurs, in which case the kexec'd kernel\nwill interpret whatever happens to be stored there as the base and size\nof the initrd, e.g.,\n\n  [    0.000000] efi: ... INITRD=0x7c41cc18 ...\n  [    0.000000] RAMDISK: [mem 0x9090909090909090-0xd1e7d1e68aaeafff]\n  [    0.000000] Kernel panic - not syncing: Cannot find place for new RAMDISK of size 4708303772963442675\n\nCrash kernels will find the stale table as well, and wipe it again, i.e.,\nwrite to the memory of the crashed kernel that they are supposed to\ncapture.\n\nBoth kexec_file_load() and kexec-tools pass a SETUP_EFI setup_data entry\nto the next kernel when EFI is enabled, which the x86 EFI code already\nrelies on to detect that it was booted via kexec. Such kernels are\nentered directly, bypassing the EFI stub, and so any INITRD config table\nthey encounter is necessarily stale. So wire up\nefi_config_table_is_usable() for x86, and use it to disregard the INITRD\nconfig table when a SETUP_EFI setup_data entry is present.\n\nWhile at it, use the same mechanism to disregard the Memory Attributes\ntable after kexec, which is currently achieved by overwriting its address\nin the firmware's config table array with EFI_INVALID_TABLE_ADDR in\nefi_reuse_config(). This only happens on 64-bit firmware, and only if\nthe SETUP_EFI entry carries the address of an SMBIOS table, which\nkexec-tools does not provide on systems that only expose an SMBIOS3\nentry point. In that case, the kexec'd kernel will parse the table, which\nmay be stale as well, given that EDK2 based firmware allocates it from\nEFI boot services data, which is released to the page allocator after\nboot too, e.g.,\n\n  [    0.000000] efi: memattr: Unexpected EFI Memory Attributes table version -1958647317",
+      "vendors": [
+        "Apple"
+      ],
+      "products": [],
+      "cpes": [],
+      "cvss": {
+        "score": null,
+        "severity": "UNKNOWN",
+        "vector": null
+      },
+      "kev": false,
+      "signals": [],
+      "priority": "P4",
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143716"
+    },
+    {
+      "id": "CVE-2026-143705",
+      "published": "2026-12-07T02:18:42.917",
+      "modified": "2026-12-07T02:18:42.917",
+      "description": "In the Linux kernel, the following vulnerability has been resolved:\n\ntcp: Don't clear saddr before ->put_port().\n\nWhen CGROUP_INET4_POST_BIND or CGROUP_INET6_POST_BIND prog fails,\n__inet_bind() / __inet6_bind() calls sk->sk_prot->put_port().\n\nFor TCP, __inet_put_port() calls inet_bhashfn_portaddr() to get\nthe corresponding bhash2 bucket.\n\ninet_bhashfn_portaddr() requires saddr, but it is cleared before\n__inet_put_port(), leading to bhash2 lock mismatch.\n\nThis triggers list corruption or use-after-free by a conccurent\nthread touching the same bhash2 bucket, e.g. tcp_diag_dump()\nwith TCPF_BOUND_INACTIVE. [0]\n\nLet's clear saddr after calling sk->sk_prot->put_port().\n\n[0]:\nBUG: KASAN: slab-use-after-free in tcp_diag_dump (net/ipv4/tcp_diag.c:415)\nRead of size 8 at addr ffff88810ae0e7a0 by task a/1007\n\nCPU: 10 UID: 0 PID: 1007 Comm: a Not tainted 7.4.0-rc3-00456-gd5b89d55a322 #295 PREEMPT(lazy)\nHardware name: QEMU Standard PC (i440FX + PIIX, 1996), BIOS 1.17.0-debian-1.17.0-1 04/01/2014\nCall Trace:\n <TASK>\n dump_stack_lvl (lib/dump_stack.c:120)\n print_address_description (mm/kasan/report.c:378)\n print_report (mm/kasan/report.c:482)\n kasan_report (mm/kasan/report.c:595)\n sock_recvmsg (net/socket.c:1154)\n __sys_recvfrom (net/socket.c:2333)\n __x64_sys_recvfrom (net/socket.c:2348 net/socket.c:2344 net/socket.c:2344)\n do_syscall_64 (arch/x86/entry/syscall_64.c:61 arch/x86/entry/syscall_64.c:89)\n entry_SYSCALL_64_after_hwframe (arch/x86/entry/entry_64.S:121)\nRIP: 0033:0x7f2f268f8e92\nCode: 08 0f 85 91 41 ff ff 49 89 fb 48 89 f0 48 89 d7 48 89 ce 4c 89 c2 4d 89 ca 4c 8b 44 24 08 4c 8b 4c 24 10 4c 89 5c 24 08 0f 05 <c3> 66 2e 0f 1f 84 00 00 00 00 00 0f 1f 00 f3 0f 1e fa 55 bf 01 00\nRSP: 002b:00007f2f26874d28 EFLAGS: 00000246 ORIG_RAX: 000000000000002d\nRAX: ffffffffffffffda RBX: 00007f2f26879ce4 RCX: 00007f2f268f8e92\nRDX: 0000000000004000 RSI: 00007f2f26874db0 RDI: 00000000000007d7\nRBP: 00007f2f26874d50 R08: 0000000000000000 R09: 0000000000000000\nR10: 0000000000000000 R11: 0000000000000246 R12: 0000000000000021\nR13: 00007ffcbb216e70 R14: 0000000000000000 R15: 00007ffcbb216f77\n </TASK>\n\nAllocated by task 1009:\n kasan_save_track (mm/kasan/common.c:57 mm/kasan/common.c:79)\n __kasan_slab_alloc (mm/kasan/common.c:354 mm/kasan/common.c:380)\n kmem_cache_alloc_noprof (./include/linux/kasan.h:257 mm/slub.c:4720 mm/slub.c:5033 mm/slub.c:5047)\n inet_bind2_bucket_create (net/ipv4/inet_hashtables.c:162)\n inet_csk_get_port (net/ipv4/inet_connection_sock.c:573)\n __inet_bind (net/ipv4/af_inet.c:544)\n inet_bind_sk (net/ipv4/af_inet.c:470)\n __sys_bind (net/socket.c:1947 net/socket.c:1978)\n __x64_sys_bind (net/socket.c:1983 net/socket.c:1981 net/socket.c:1981)\n do_syscall_64 (arch/x86/entry/syscall_64.c:61 arch/x86/entry/syscall_64.c:89)\n entry_SYSCALL_64_after_hwframe (arch/x86/entry/entry_64.S:121)\n\nFreed by task 1009:\n kasan_save_track (mm/kasan/common.c:57 mm/kasan/common.c:79)\n kasan_save_free_info (mm/kasan/generic.c:599)\n __kasan_slab_free (mm/kasan/common.c:267 mm/kasan/common.c:299)\n kmem_cache_free (./include/linux/kasan.h:239 mm/slub.c:2780 mm/slub.c:6637 mm/slub.c:6764)\n inet_put_port (net/ipv4/inet_hashtables.c:178)\n __inet_bind (net/ipv4/af_inet.c:554)\n inet_bind_sk (net/ipv4/af_inet.c:470)\n __sys_bind (net/socket.c:1947 net/socket.c:1978)\n __x64_sys_bind (net/socket.c:1983 net/socket.c:1981 net/socket.c:1981)\n do_syscall_64 (arch/x86/entry/syscall_64.c:61 arch/x86/entry/syscall_64.c:89)\n entry_SYSCALL_64_after_hwframe (arch/x86/entry/entry_64.S:121)\n\nThe buggy address belongs to the object at ffff88810ae0e780\n which belongs to the cache tcp_bind2_bucket of size 80",
+      "vendors": [
+        "Apple"
+      ],
+      "products": [],
+      "cpes": [],
+      "cvss": {
+        "score": null,
+        "severity": "UNKNOWN",
+        "vector": null
+      },
+      "kev": false,
+      "signals": [],
+      "priority": "P4",
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143705"
+    },
+    {
+      "id": "CVE-2026-143663",
+      "published": "2026-12-07T02:18:38.460",
+      "modified": "2026-12-07T02:18:38.460",
+      "description": "In the Linux kernel, the following vulnerability has been resolved:\n\ndrm/radeon: Bound GPIO I2C table entry count from VBIOS\n\nradeon_atombios_i2c_init() derives the number of GPIO I2C entries from\nthe size field of the VBIOS GPIO_I2C_Info table and stores a bus for\nevery valid entry in rdev->i2c_bus[i], which has RADEON_MAX_I2C_BUS\n(16) slots.  A table that claims more than 16 entries makes it write\npast the end of the array into the rest of struct radeon_device.  A\nsize smaller than the common header wraps the subtraction and the loop\nwalks far past the table.  radeon_lookup_i2c_gpio() uses the same\ncalculation.\n\nReject undersized tables and cap the entry count at\nRADEON_MAX_I2C_BUS.\n\n(cherry picked from commit ad5ddb2f77ff5e80b3c793f062dc1cad9907a2b9)",
+      "vendors": [
+        "Apple"
+      ],
+      "products": [],
+      "cpes": [],
+      "cvss": {
+        "score": null,
+        "severity": "UNKNOWN",
+        "vector": null
+      },
+      "kev": false,
+      "signals": [],
+      "priority": "P4",
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143663"
+    },
+    {
+      "id": "CVE-2026-143662",
+      "published": "2026-12-07T02:18:38.347",
+      "modified": "2026-12-07T02:18:38.347",
+      "description": "In the Linux kernel, the following vulnerability has been resolved:\n\ndrm/radeon: only unregister the ATPX handler if we registered it\n\nradeon_register_atpx_handler() registers the ATPX handler with\nvga_switcheroo only when ATPX is detected, and ignores the result:\nvga_switcheroo has a single handler slot and refuses a second handler\nwith -EINVAL. radeon_unregister_atpx_handler() calls\nvga_switcheroo_unregister_handler() in either case, and that clears the\nslot no matter who set it.\n\nSo unloading radeon removes a handler registered by another driver, such\nas apple-gmux. No Radeon GPU is needed for this; loading and unloading\nradeon is enough. amdgpu is another such driver: when radeon and amdgpu\nare both loaded and both detect ATPX, only the first one gets the slot,\nand unloading the other one clears it. Afterwards vga_switcheroo can no\nlonger switch outputs, and a client that uses the vga_switcheroo runtime\nPM domain, such as nouveau on a non-Optimus machine with a v1 DSM, can\ndereference the now NULL handler during runtime suspend.\n\nRecord whether the registration succeeded and unregister only in that\ncase. amdgpu has the same problem and gets the same fix.\n\n(cherry picked from commit f90ef5de500fa47d8e2371d429700f0275e0b88d)",
+      "vendors": [
+        "Apple"
+      ],
+      "products": [],
+      "cpes": [],
+      "cvss": {
+        "score": null,
+        "severity": "UNKNOWN",
+        "vector": null
+      },
+      "kev": false,
+      "signals": [],
+      "priority": "P4",
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143662"
+    },
+    {
+      "id": "CVE-2026-143600",
+      "published": "2026-12-07T02:18:31.207",
+      "modified": "2026-12-07T02:18:31.207",
+      "description": "In the Linux kernel, the following vulnerability has been resolved:\n\ngpio: ljca: Validate the pin index of interrupt events\n\nljca_gpio_event_cb() takes the pin index of every item in a GPIO\ninterrupt event from the device and passes it to set_bit() on the\nreenable_irqs bitmap, which is only LJCA_MAX_GPIO_NUM (64) bits long.\nThe index is a u8, so a malfunctioning or malicious device can set\nbits past the end of the bitmap, in the members that follow it in\nstruct ljca_gpio_dev: the output_enabled bitmap, the connect_mode\npointer and the irq_lock mutex. connect_mode is later dereferenced and\nwritten to by ljca_gpio_set_config() and ljca_irq_set_type(), so the\ndevice can flip bits of a kernel pointer that is then used for a write.\n\nUntil commit 4c4e6ea4a120 (\"gpio: ljca: Fix duplicated IRQ mapping\")\nan index without an IRQ mapping made irq_find_mapping() fail and the\nhandler returned before set_bit(). Since that change nothing checks\nthe index.\n\nA device bound to usb-ljca can trigger this by sending one GPIO\ninterrupt event, once the gpiochip is registered, with an index that\nsets a bit of connect_mode which is still clear in a kernel pointer:\n175 (bit 47) on arm64, 174 (bit 46) on x86_64. The next GPIO line\nrequest then faults in ljca_gpio_set_config(). With dummy_hcd and\nKASAN, on arm64 (torvalds/master 067c5c24cef2):\n\n Unable to handle kernel paging request at virtual address ffff7000023dfd30\n pc : ljca_gpio_set_config (drivers/gpio/gpio-ljca.c:212)\n\nand on x86_64 (torvalds/master 7e1392a42ea2, nokaslr):\n\n BUG: unable to handle page fault for address: ffffc8800f5452b8\n RIP: 0010:ljca_gpio_set_config (drivers/gpio/gpio-ljca.c:212)\n\nIgnore event items whose pin index is not below the number of GPIOs of\nthe chip. That number never exceeds LJCA_MAX_GPIO_NUM, because\nusb-ljca rejects larger values at enumeration, so set_bit() stays\ninside the bitmap. Valid items in the same event are still handled.\n\nThe bug was found by AI agents (Claude Mythos and Claude Opus models). The\nanalysis and the patch were reviewed by a human, who also reproduced the\nbug on x86_64 and aarch64 with current master.",
+      "vendors": [
+        "Apple"
+      ],
+      "products": [],
+      "cpes": [],
+      "cvss": {
+        "score": null,
+        "severity": "UNKNOWN",
+        "vector": null
+      },
+      "kev": false,
+      "signals": [],
+      "priority": "P4",
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143600"
+    },
+    {
+      "id": "CVE-2026-143589",
+      "published": "2026-12-07T02:18:30.000",
+      "modified": "2026-12-07T02:18:30.000",
+      "description": "In the Linux kernel, the following vulnerability has been resolved:\n\niavf: fix QoS capabilities memory leak\n\nCommit 4c1a457cb8b0 (\"iavf: add support to exchange qos capabilities\")\nallocates adapter->qos_caps during probe, but iavf_remove() does not\nfree it. This leaks the allocation whenever an iavf device is removed.\n\nFree adapter->qos_caps in iavf_remove().",
+      "vendors": [
+        "Microsoft"
+      ],
+      "products": [],
+      "cpes": [],
+      "cvss": {
+        "score": null,
+        "severity": "UNKNOWN",
+        "vector": null
+      },
+      "kev": false,
+      "signals": [],
+      "priority": "P4",
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143589"
+    },
+    {
+      "id": "CVE-2026-143584",
+      "published": "2026-12-07T02:18:29.413",
+      "modified": "2026-12-07T02:18:29.413",
+      "description": "In the Linux kernel, the following vulnerability has been resolved:\n\niommufd: fix cleanup when adding memfd folio pins fails\n\nfolio_add_pins() can fail after memfd_pin_folios() succeeded pinning a\nfolio. Upcoming folio refcount limit checks will make this easier to\ntrigger.\n\nLet's fix three problems in the error handling:\n\n1. pfn_reader_release_pins() uses the allocated array size instead of the\n   number of folios returned by memfd_pin_folios(). With large folios,\n   cleanup can unpin uninitialized entries. Remember the number of returned\n   folios and use that during cleanup.\n\n2. pin_memfd_pages() returns on failure without releasing the pins acquired\n   by the current call. Release the per-page pins for folios already\n   expanded into the page array, and the single pins for the remaining\n   folios.\n\n3. pfn_reader_next() returns on failure before updating batch_end_index,\n   even if the batch already contains successfully expanded folios. Update\n   it before propagating the error so cleanup releases those pins as well.",
+      "vendors": [
+        "Apple"
+      ],
+      "products": [],
+      "cpes": [],
+      "cvss": {
+        "score": null,
+        "severity": "UNKNOWN",
+        "vector": null
+      },
+      "kev": false,
+      "signals": [],
+      "priority": "P4",
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143584"
+    },
+    {
+      "id": "CVE-2026-143569",
+      "published": "2026-12-07T02:18:27.647",
+      "modified": "2026-12-07T02:18:27.647",
+      "description": "In the Linux kernel, the following vulnerability has been resolved:\n\nmm, swap: stop cluster list scans once swapoff clears SWP_WRITEOK\n\nSWP_WRITEOK is cleared under si->lock when swapoff starts so that no\nnew swap entries are allocated from the device, and try_to_unuse()\nthen waits for writeback of the folios that still use the device.\n\nHowever, an order-0 allocation that chose the device can race with\nswapoff clearing the flag and then loop forever.  It takes a cluster\nfrom the fragment cluster list of a higher order with\nisolate_lock_cluster(), the allocation from that cluster fails because\nSWP_WRITEOK is clear, and relocate_cluster() puts the cluster back on\nthe same list, so the loop keeps finding clusters on it.\n\nThe looping task is in reclaim, and it may have set writeback on a\nfolio whose write has been queued but not yet submitted.  swapoff then\nwaits for that folio, while the reclaiming task, stuck in the loop,\nnever reaches the point where it submits the write:\n\n  CPU0 (reclaim)                          CPU1 (swapoff)\n  --------------                          --------------\n  shrink_folio_list()\n    pageout(F)\n      /* F under writeback,\n         write not submitted */\n    folio_alloc_swap(G)  /* order 0 */\n      swap_alloc_slow()\n                                          del_from_avail_list(si, true)\n                                            si->flags &= ~SWP_WRITEOK\n                                          try_to_unuse()\n                                            folio_wait_writeback(F)\n        cluster_alloc_swap_entry()\n          isolate_lock_cluster()\n          /* allocation fails:\n             !SWP_WRITEOK */\n          relocate_cluster()\n          /* repeats forever */\n    swap_write_submit()\n    /* never reached */\n\nThis results in a soft lockup on CPU0 and a swapoff that never returns.\n\nisolate_lock_cluster() used to check SWP_WRITEOK under si->lock until\ncommit 07adc4cf1ecd (\"mm, swap: implement dynamic allocation of swap\ntable\") removed that check.  Restore the check.  Since swapoff clears\nthe flag under the same lock, isolate_lock_cluster() then returns NULL,\nwhich ends the scan; the swap slot allocation for G fails, and reclaim\ngoes on to submit the write of F.\n\nGiven that this is a race, its reproducibility is non-deterministic.\nWe reproduce it by using a non-rotational swap device that is not\nsynchronous, with 64K mTHP enabled, where one CPU repeatedly pages out\ntwo 64K folios and a 4K page with madvise(MADV_PAGEOUT), while other\nCPUs run swapoff and swapon on the same device.  In my tests it\ntriggers within 20s in each run, and with the fix applied, it runs for\n300s without any hang/kernel report.  This bug was found and\nreproduced deterministically using a deterministic hypervisor that is\ncurrently under development.",
+      "vendors": [
+        "Apple"
+      ],
+      "products": [],
+      "cpes": [],
+      "cvss": {
+        "score": null,
+        "severity": "UNKNOWN",
+        "vector": null
+      },
+      "kev": false,
+      "signals": [],
+      "priority": "P4",
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143569"
+    },
+    {
+      "id": "CVE-2026-143567",
+      "published": "2026-12-07T02:18:27.097",
+      "modified": "2026-12-07T02:18:27.097",
+      "description": "In the Linux kernel, the following vulnerability has been resolved:\n\nmm/khugepaged: don't map folios that are not uptodate in MADV_COLLAPSE\n\nmadvise(MADV_COLLAPSE) can map PMD-sized pagecache folios that are not\nuptodate. For example, shmem fallocate() can put such folios into the\npage cache.\n\ncollapse_file() already refuses to proceed with folios that are not\nuptodate. Let's just do the same in try_collapse_pte_mapped_thp() and skip\nsuch folios, leaving handling to the page faults.\n\nNote that collapse_file() effectively clears shmem folios through\nshmem_get_folio(); let's keep this fix simple and simply let the page\nfault path deal with that.",
+      "vendors": [
+        "Apple"
+      ],
+      "products": [],
+      "cpes": [],
+      "cvss": {
+        "score": null,
+        "severity": "UNKNOWN",
+        "vector": null
+      },
+      "kev": false,
+      "signals": [],
+      "priority": "P4",
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143567"
+    },
+    {
+      "id": "CVE-2026-143566",
+      "published": "2026-12-07T02:18:26.953",
+      "modified": "2026-12-07T02:18:26.953",
+      "description": "In the Linux kernel, the following vulnerability has been resolved:\n\nmm/memfd: handle GUP pins more reliably when write-sealing\n\nmemfd_wait_for_pins() detects GUP references by comparing a folio's\nactual refcount with its expected refcount. As spelled out by\nfolio_expected_ref_count(), obtaining the expected refcount when there\ncan be concurrent folio (un)mapping is racy.\n\nSo it is possible that a changing folio mapcount can race with our\ncheck for GUP references, and F_SEAL_WRITE might succeed even if there\nare some, allowing file contents to be modified after sealing.\n\nFor folios with a reliable pincount, detect FOLL_PIN references using\nfolio_maybe_dma_pinned() before falling back to the refcount comparison.\nFor small folios without that, the 1024 pinning BIAS makes it very hard\n(although not impossible) to misguide the refcount comparison.\n\nThis improves FOLL_PIN detection for folios with a pincount. Handling\nFOLL_GET and small folios requires a more fundamental change.\n\nFortunately, most interfaces that allow for GUP'ing such pages use\nFOLL_PIN, in particular interfaces using FOLL_LONGTERM. However, we\nstill have some FOLL_GET leftovers ...",
+      "vendors": [
+        "Apple"
+      ],
+      "products": [],
+      "cpes": [],
+      "cvss": {
+        "score": null,
+        "severity": "UNKNOWN",
+        "vector": null
+      },
+      "kev": false,
+      "signals": [],
+      "priority": "P4",
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143566"
+    },
+    {
+      "id": "CVE-2026-143565",
+      "published": "2026-12-07T02:18:26.850",
+      "modified": "2026-12-07T02:18:26.850",
+      "description": "In the Linux kernel, the following vulnerability has been resolved:\n\nmm/memory-failure: fix folio refcount leak and min_order_for_split() locking\n\nhwpoison code can end up calling min_order_for_split() without holding the\nfolio lock.  There isn't really something that would prevent concurrent\ntruncation.  Consequently folio->mapping can get set to NULL after\nchecking for \"!folio->mapping\", and if the compiler reloads\nfolio->mapping, mapping_min_folio_order() would try to dereference NULL.\n\nWhile very unlikely to happen in practice, let's just enforce that\nmin_order_for_split() is called with the folio lock held.  We can\nsignificantly cleanup the calling hwpoison code, and just get rid of\ntry_to_split_thp_page() to hold the folio lock for a bit longer.\n\nJust work on folios now, which further cleans up the code.  We just have\nto be careful about doing the page_folio() after splitting, which we have\nto do already either way.  Do not change the way we split for now, this\nneeds more thought and should be done separately.\n\nCleaning this up we fix another issue: in soft_offline_in_use_page(), we\nwould currently have leaked a folio reference.\n\nIn min_order_for_split(), document and assert that we need the folio lock.\nDrop the questionable VM_BUG_ON_PAGE(!page_count(p), p) check entirely.\n\nWhile updating the comment in soft_offline_in_use_page(), just drop the\n\"NOTE\" part that does not add any value to current code.\n\nThe folio->mapping problem was identified by Sashiko, and Li Youhong\nreported it by sending a proposal fix.\n\nThis likely does not really warrant CCing stable, but I expect little\nconflicts when doing the backport, so let's just CC stable because of the\nrefcount leak.",
+      "vendors": [
+        "Apple"
+      ],
+      "products": [],
+      "cpes": [],
+      "cvss": {
+        "score": null,
+        "severity": "UNKNOWN",
+        "vector": null
+      },
+      "kev": false,
+      "signals": [],
+      "priority": "P4",
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143565"
+    },
+    {
+      "id": "CVE-2026-143559",
+      "published": "2026-12-07T02:18:26.163",
+      "modified": "2026-12-07T02:18:26.163",
+      "description": "In the Linux kernel, the following vulnerability has been resolved:\n\nmm: limit pagecache folio refcount when mapping pages\n\nWith large file folios, overflowing the folio mapcount and refcount\nbecame possible more easily. For anon folios it is currently not really\nan issue: each large anon folio can only be mapped once into a process; on\n4k kernels it would be more processes than usually allowed on a system,\nand on 16k or 64k kernels the processes alone would consume hundreds of\nGiB. Something to be sorted out at some point, but it's not as urgent.\n\nBeing able to overflow the refcount is not really big news, but it's about\ntime that we do something about it because some modern technology might\nfind ways to abuse it :)\n\nOne of the enablers for that was commit ddc58f27f9ee (\"mm: drop tail page\nrefcounting\"), however, file thp support was added later.\n\nFile folios can be mapped multiple times into the same process, allowing\nfor processes to hold many references to the same folio.\n\nAs a short-term solution, let's introduce two folio refcount limits:\none for ordinary consumers and one for admins. Leave some headroom\nbefore the refcount goes negative, which we really don't want (having\nthe mapcount go negative is also not expected).\n\nStart reporting SIGBUS and a ratelimited warning if we run into limits.\nWhen restoring mappings from migration entries, instead zap the pte/pmd\nentry. We allow for slightly exceeding the limit to keep things simpler.\n\nDuring fork(), prefer not copying page table entries over failing fork.\nFor fault-around, check in next_uptodate_folio() before trying to lock\nthe folio.\n\nExport folio_ref_count_over_limit_slowpath() using EXPORT_SYMBOL_GPL\nright away so modules can use it through try_get_page(), where we will\nuse it next.\n\nUse has_capability_noaudit(current, CAP_SYS_RESOURCE),\nso filesystem credential overrides do not affect access to the admin\nreserve, and to not generate auditing messages simply because we access\noptional reserves.\n\nDon't grant access to the admin reserve from kernel threads, from\ninterrupt context, where \"current\" is just the interrupted task, or with\nIRQs disabled, as even unaudited capability checks can take locks.\n\nThis is far from ideal, but better than all easy alternatives we can\nbackport comfortably. For now it fixes the big problem: letting\nthe refcount (+mapcount) go negative and cause trouble.\n\nThis is only a temporary fix. Keep the mapping checks explicit and\nseparate from reference acquisition: most are expected to disappear when\nwe rework the underlying refcounting.\n\nCheck order 0 folios as well for consistency: each\nfolio_add_file_rmap*() and folio_dup_file_rmap*() needs a prior check.\n\nAdjust the check in folio_get() to just check for invalid refcounts and\ndrop folio_ref_zero_or_close_to_overflow(): we really don't want\nnegative refcounts or negative mapcounts. Convert to VM_WARN_ON_FOLIO as\nwe touch it.\n\nAlso, just document -EHWPOISON for copy_present_ptes() while at it.\n\nNote: When zapping file migration entries, uffd-wp is preserved using PTE\nmarkers, but uffd-rwp protection is lost because there is no corresponding\nmarker. try_to_unmap() already has the same problem when unmapping file\nfolios, so we'll happily ignore it.",
+      "vendors": [
+        "Apple"
+      ],
+      "products": [],
+      "cpes": [],
+      "cvss": {
+        "score": null,
+        "severity": "UNKNOWN",
+        "vector": null
+      },
+      "kev": false,
+      "signals": [],
+      "priority": "P4",
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143559"
+    },
+    {
+      "id": "CVE-2026-143558",
+      "published": "2026-12-07T02:18:26.047",
+      "modified": "2026-12-07T02:18:26.047",
+      "description": "In the Linux kernel, the following vulnerability has been resolved:\n\nmm: limit pagecache folio refcount when splicing into pipes\n\nSimilar to mapping pagecache folios into page tables, let's reject\nadditional references when splicing folios into a pipe if the refcount\nis at its limit.\n\nThis will prevent more cases of possible folio refcount overflows with\nlarge pagecache folios.\n\nIntroduce folio_get_checked() for checked reference acquisition when\nthe caller already holds a reference. It warns and fails on a non-positive\nrefcount and rejects additional references at the limit.\n\nAdd __folio_ref_count_over_limit() so folio_get_checked() can reuse the\nrefcount instead of having to read it a second time.\n\nUse folio_get_checked() in splice_folio_into_pipe() and\nfuse_ref_folio(), returning -EFAULT on failure, like we already do for\npipe-buffer duplication. Similarly, make try_get_page() use it instead.\n\nLikely try_get_page() should be renamed (or removed) later, as it doesn't\nmatch the folio_try_get() semantics and is confusing.\n\nIf we hit the limit after splicing some data, return the number of bytes\nalready spliced. Teach the callers to handle errors, and stop\nfilemap_splice_read() if we only spliced part of a folio, so we don't\nskip ahead to the next folio: note that we wouldn't run into this\nscenario before as we always spliced the requested range.\n\nThe check in try_get_page() also covers pipe-buffer duplication by tee()\nand partial pipe-to-pipe splicing.\n\nNote that we deliberately will not fall back to the slow path of copying\nthe folio, particularly as the folio might have an invalid refcount. If\nit is ever really required, we can revisit.",
+      "vendors": [
+        "Apple"
+      ],
+      "products": [],
+      "cpes": [],
+      "cvss": {
+        "score": null,
+        "severity": "UNKNOWN",
+        "vector": null
+      },
+      "kev": false,
+      "signals": [],
+      "priority": "P4",
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143558"
+    },
+    {
+      "id": "CVE-2026-143557",
+      "published": "2026-12-07T02:18:25.940",
+      "modified": "2026-12-07T02:18:25.940",
+      "description": "In the Linux kernel, the following vulnerability has been resolved:\n\nmm/gup: limit pagecache folio refcount when grabbing references\n\nLet's add __folio_ref_count_over_limit() checks in fast and slow GUP\nbefore acquiring additional references or pins.\n\nKeep it simple and use the check for all folio types.\n\nAlso propagate try_grab_folio() errors when grabbing additional\nreferences in __get_user_pages() and in memfd_pin_folios(), so hitting\nthe limit returns -ENOMEM instead of -EFAULT and -EINVAL, respectively.\n\nKeep the existing invalid-refcount warnings.",
+      "vendors": [
+        "Apple"
+      ],
+      "products": [],
+      "cpes": [],
+      "cvss": {
+        "score": null,
+        "severity": "UNKNOWN",
+        "vector": null
+      },
+      "kev": false,
+      "signals": [],
+      "priority": "P4",
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143557"
+    },
+    {
+      "id": "CVE-2026-143556",
+      "published": "2026-12-07T02:18:25.840",
+      "modified": "2026-12-07T02:18:25.840",
+      "description": "In the Linux kernel, the following vulnerability has been resolved:\n\nmm/mmu_gather: flush pending references early before the folio limit\n\nWhen a task zaps mappings (e.g., MADV_DONTNEED), it can drop the PT lock\nand defer dropping the folio references. In the meantime, page faults\ncan refault pagecache folios, creating more references for the same\nfolios. These deferred references can build up over multiple VMAs.\n\nLet's just request a flush after enqueueing folios whose refcount reached\na certain threshold. Start flushing well before new references are refused,\nregardless of the caller's privileges.\n\nWhen returning \"true\" from __tlb_remove_folio_pages_size(), PTE zapping\nwill flush the TLB before dropping the PT lock, but drop the references\nafterwards. Refaults can still race with that, but flushing early reduces\nthe risk of letting others hit the limit.\n\nThis is a temporary measure until we have something better.",
+      "vendors": [
+        "Apple"
+      ],
+      "products": [],
+      "cpes": [],
+      "cvss": {
+        "score": null,
+        "severity": "UNKNOWN",
+        "vector": null
+      },
+      "kev": false,
+      "signals": [],
+      "priority": "P4",
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143556"
+    },
+    {
+      "id": "CVE-2026-143537",
+      "published": "2026-12-07T02:18:23.527",
+      "modified": "2026-12-07T02:18:23.527",
+      "description": "In the Linux kernel, the following vulnerability has been resolved:\n\nocfs2: advance locking_state through the live cursor\n\nlocking_state copies each lock resource under ocfs2_dlm_tracking_lock so\nits containing inode or quota object can be freed during the dump.  The\ncopied l_debug_list pointers do not have that lifetime protection.  Yet\nocfs2_dlm_seq_next() follows them to find the next record.\n\nRemounting read-only can free a quota-info object while a debugfs read is\nbetween the snapshot and the next iterator callback:\n\n  locking_state reader                Quota suspension\n  --------------------                ----------------\n  snapshot current lock resource\n    copy l_debug_list.next\n                                      remove next resource from live list\n                                      free quota-info object\n  seq_next(): follow copied link\n    read freed lock resource\n\nAdvance through the live dummy cursor instead.  List removal updates its\nlinks under the tracking lock.  Position it after the resource being\ncopied before releasing the lock, and never walk the snapshot's links. \nReuse the per-open snapshot for a nonzero seq_start() position, including\nread continuation and buffer retries.  Rewind the live cursor only when\nseq_file starts at index zero; seq_lseek() traverses from there through\nseq_next().  Clear the snapshot's l_ops marker at end of list so later\nreads remain at EOF.  This avoids replaying the list prefix under the\ntracking lock on each read, without adding a new cursor or position field.\n\nKASAN report as below:\n\n    BUG: KASAN: slab-use-after-free in ocfs2_dlm_next_res.isra.0+0x1b1/0x1d0\n    Read of size 8 at addr ffff888117ea9838 by task python3/489\n    \n    CPU: 3 UID: 0 PID: 489 Comm: python3 Not tainted 7.3.0-rc4-next-20260921-pmb-bt-functional-v1+ #1 PREEMPT(lazy) \n    Hardware name: QEMU Ubuntu 24.04 PC v2 (i440FX + PIIX, arch_caps fix, 1996), BIOS 1.16.3-debian-1.16.3-2 04/01/2014\n    Call Trace:\n     <TASK>\n     dump_stack_lvl+0x93/0xd0\n     print_report+0xce/0x630\n     ? ocfs2_dlm_next_res.isra.0+0x1b1/0x1d0\n     ? srso_alias_return_thunk+0x5/0xfbef5\n     ? __virt_addr_valid+0x20e/0x420\n     ? ocfs2_dlm_next_res.isra.0+0x1b1/0x1d0\n     kasan_report+0xe0/0x110\n     ? ocfs2_dlm_next_res.isra.0+0x1b1/0x1d0\n     ocfs2_dlm_next_res.isra.0+0x1b1/0x1d0\n     ? __pfx_ocfs2_dlm_next_res.isra.0+0x10/0x10\n     ? __pfx_do_raw_spin_lock+0x10/0x10\n     ocfs2_dlm_seq_next+0xb8/0x4c0\n     ? srso_alias_return_thunk+0x5/0xfbef5\n     seq_read_iter+0x92f/0x1110\n     ? srso_alias_return_thunk+0x5/0xfbef5\n     seq_read+0x362/0x5a0\n     ? __pfx_seq_read+0x10/0x10\n     ? srso_alias_return_thunk+0x5/0xfbef5\n     ? srso_alias_return_thunk+0x5/0xfbef5\n     ? selinux_file_permission+0x11d/0x540\n     full_proxy_read+0x11f/0x180\n     ? __pfx_full_proxy_read+0x10/0x10\n     vfs_read+0x1a0/0xc20\n     ? srso_alias_return_thunk+0x5/0xfbef5\n     ? kmem_cache_free+0x242/0x580\n     ? __pfx_vfs_read+0x10/0x10\n     ? srso_alias_return_thunk+0x5/0xfbef5\n     ? putname+0x93/0xe0\n     ? srso_alias_return_thunk+0x5/0xfbef5\n     ? do_sys_openat2+0x12a/0x1b0\n     ? __pfx_do_sys_openat2+0x10/0x10\n     ksys_read+0x111/0x200\n     ? __pfx_ksys_read+0x10/0x10\n     ? irqentry_exit+0xbe/0x820\n     ? srso_alias_return_thunk+0x5/0xfbef5\n     ? trace_hardirqs_on_prepare+0x11d/0x150\n     do_syscall_64+0x114/0x620\n     entry_SYSCALL_64_after_hwframe+0x77/0x7f\n    RIP: 0033:0x7f0266dbb687\n    Code: 48 89 fa 4c 89 df e8 58 b3 00 00 8b 93 08 03 00 00 59 5e 48 83 f8 fc 74 1a 5b c3 0f 1f 84 00 00 00 00 00 48 8b 44 24 10 0f 05 <5b> c3 0f 1f 80 00 00 00 00 83 e2 39 83 fa 08 75 de e8 23 ff ff ff\n    RSP: 002b:00007ffccf76fc40 EFLAGS: 00000202 ORIG_RAX: 0000000000000000\n    RAX: ffffffffffffffda RBX: 00007f0266d27780 RCX: 00007f0266dbb687\n    RDX: 0000000000000001 RSI: 00007f0266a53200 RDI: 0000000000000004\n    RBP: 00007f0266d27700 R08: 0000000000000000 R09: 0000000000000000\n    R10: 0000000000000000 R11: 0000000000000202 R12: 00000000\n---truncated---",
+      "vendors": [
+        "Apple"
+      ],
+      "products": [],
+      "cpes": [],
+      "cvss": {
+        "score": null,
+        "severity": "UNKNOWN",
+        "vector": null
+      },
+      "kev": false,
+      "signals": [],
+      "priority": "P4",
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143537"
+    },
+    {
+      "id": "CVE-2026-143536",
+      "published": "2026-12-07T02:18:23.407",
+      "modified": "2026-12-07T02:18:23.407",
+      "description": "In the Linux kernel, the following vulnerability has been resolved:\n\nocfs2: fix kernel BUG in ocfs2_page_mkwrite() when write_end fails\n\nsyzbot reported a kernel BUG in the ocfs2 write fault path:\n\n  (syz.0.17,5578,0):ocfs2_write_end_nolock:1945 ERROR: status = -30\n  kernel BUG at fs/ocfs2/mmap.c:106!\n  Call Trace:\n   do_page_mkwrite+0x147/0x310 mm/memory.c:3879\n   do_shared_fault mm/memory.c:6145 [inline]\n   handle_mm_fault+0x1a53/0x3750 mm/memory.c:6943\n\n__ocfs2_page_mkwrite() calls ocfs2_write_begin_nolock() and then\nocfs2_write_end_nolock(), and uses BUG_ON() to assert that the latter\nreturns the full length.  But ocfs2_write_end_nolock() can fail: since\ncommit 7f27ec978b0e (\"ocfs2: call ocfs2_journal_access_di() before\nocfs2_journal_dirty() in ocfs2_write_end_nolock()\") it gets journal\naccess to the inode buffer again, because the handle may have been\nrestarted since ocfs2_write_begin_nolock().  That fails with -EROFS or\n-EIO once the journal has been aborted or jbd2 has seen write errors\non the device.  The syzbot reproducer gets there by shrinking the\nbacking loop device to zero with LOOP_SET_STATUS while writing to a\nshared file mapping.\n\nHandle the failure instead of crashing.  ocfs2_write_end_nolock()\nleaves the mmap folio locked, because ocfs2_unlock_folios() skips it\nwhen w_target_locked is set so that it can be returned with\nVM_FAULT_LOCKED, and do_page_mkwrite() does not unlock it either when\n->page_mkwrite() returns an error.  So unlock it and fail the fault;\nthe faulting task gets SIGBUS, like for the other errors in this\nfunction.\n\nFor an mmap write ocfs2_write_end_nolock() returns either len or a\nnegative errno: inline data has already been converted to extents by\nocfs2_write_begin_nolock(), and copied is equal to len.\n\nThe BUG matters for local mounts, where the filesystem is expected to\ngo read-only and keep running after a journal abort.  On clustered\nmounts ocfs2_abort() panics the node anyway as soon as it notices the\naborted journal.\n\n\n fs/ocfs2/mmap.c |   12 +++++++++++-\n 1 file changed, 11 insertions(+), 1 deletion(-)",
+      "vendors": [
+        "Apple"
+      ],
+      "products": [],
+      "cpes": [],
+      "cvss": {
+        "score": null,
+        "severity": "UNKNOWN",
+        "vector": null
+      },
+      "kev": false,
+      "signals": [],
+      "priority": "P4",
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143536"
+    },
+    {
+      "id": "CVE-2026-143535",
+      "published": "2026-12-07T02:18:23.257",
+      "modified": "2026-12-07T02:18:23.257",
+      "description": "In the Linux kernel, the following vulnerability has been resolved:\n\nocfs2: serialize inode journal access with shutdown\n\nThe downconvert thread can run inode cleanup until ocfs2_dlm_shutdown()\nstops it, but unmount shuts down the journal earlier. A final dentry\npost-unlock put can therefore enter ocfs2_clear_inode() while the journal\nis being destroyed.\n\nocfs2_ci_fully_checkpointed() loads osb->journal before taking\ntrans_inc_lock. Journal shutdown neither takes that lock for removal\nnor waits for the downconvert thread before freeing the journal:\n\n  Downconvert thread                    Unmount\n  ------------------                    -------\n  dentry post-unlock; final iput()\n    ocfs2_checkpoint_inode()\n      load osb->journal\n                                        ocfs2_journal_shutdown()\n                                          free journal; clear pointer\n      read the transaction ID\n\nThe checkpoint wait queue is embedded in that journal, and the final\njbd2_journal_release_jbd_inode() also needs its JBD2 journal to remain\nalive for the whole call. Protecting only the pointer load would leave\nthose longer uses unprotected.\n\nRead and clear osb->journal under trans_inc_lock when checking checkpoint\nprogress. Treat a removed journal as checkpointed. Move checkpoint\nwaiters to the existing mount-owned checkpoint_event and wake it after\ncheckpoint progress and journal removal, so the queue outlives the\njournal. The commit thread also waits there and rechecks its condition\nwhen woken.\n\nSerialize the final JBD2 inode release against JBD2 destruction and the\njournal free with a mount-owned rw_semaphore. Take the write side only\nafter stopping the commit thread, and drop it before the journal inode's\nfinal iput(), whose cleanup can take the read side. Inode cleanup holds\nthe read side only around the JBD2 release, outside checkpoint waits and\nDLM lock teardown.\n\nKASAN report as below:\n\n    Oops: general protection fault, probably for non-canonical address 0xdffffc000000000e: 0000 [#1] SMP KASAN NOPTI\n    KASAN: null-ptr-deref in range [0x0000000000000070-0x0000000000000077]\n    CPU: 0 UID: 0 PID: 587 Comm: ocfs2dc-33CAF04 Not tainted 7.3.0-rc4-next-20260921-pmb-ocfs2-functional-v1+ #1 PREEMPT(lazy) \n    Hardware name: QEMU Ubuntu 24.04 PC v2 (i440FX + PIIX, arch_caps fix, 1996), BIOS 1.16.3-debian-1.16.3-2 04/01/2014\n    RIP: 0010:ocfs2_clear_inode+0x8ae/0x1630\n    Code: fc ff df 48 c1 ea 03 80 3c 02 00 0f 85 27 0c 00 00 49 8d 7d 70 48 8b 43 c8 48 ba 00 00 00 00 00 fc ff df 48 89 f9 48 c1 e9 03 <80> 3c 11 00 0f 85 f0 0b 00 00 49 3b 45 70 0f 88 62 03 00 00 e8 49\n    RSP: 0018:ffff888118d3f878 EFLAGS: 00010212\n    RAX: 0000000000000001 RBX: ffff88811a5edc60 RCX: 000000000000000e\n    RDX: dffffc0000000000 RSI: 0000000000000001 RDI: 0000000000000070\n    RBP: ffff888116134000 R08: 0000000000000001 R09: 0000000000000001\n    R10: ffffffff8965765f R11: 0000000000000001 R12: ffff88811a5ed400\n    R13: 0000000000000000 R14: ffff88811a5edbf8 R15: ffff88811a5ed408\n    FS:  0000000000000000(0000) GS:ffff8881fd4dc000(0000) knlGS:0000000000000000\n    CS:  0010 DS: 0000 ES: 0000 CR0: 0000000080050033\n    CR2: 00007ff35b66f2c0 CR3: 00000001092ae005 CR4: 0000000000770ef0\n    PKRU: 55555554\n    Call Trace:\n     <TASK>\n     ? __pfx_ocfs2_clear_inode+0x10/0x10\n     ? __pfx_ocfs2_inode_is_valid_to_delete+0x10/0x10\n     ? srso_alias_return_thunk+0x5/0xfbef5\n     ? __lock_acquire+0x5a3/0x2140\n     ocfs2_evict_inode+0x1ed/0x11e0\n     ? inode_wait_for_writeback+0x14c/0x330\n     ? __pfx_ocfs2_evict_inode+0x10/0x10\n     ? lock_acquire+0x190/0x300\n     ? srso_alias_return_thunk+0x5/0xfbef5\n     ? find_held_lock+0x2b/0x80\n     ? evict+0x347/0x9f0\n     ? srso_alias_return_thunk+0x5/0xfbef5\n     ? lock_release+0xc8/0x290\n     ? _raw_spin_unlock+0x23/0x40\n     ? __pfx_ocfs2_evict_inode+0x10/0x10\n     evict+0x38b/0x9f0\n     ? __pfx_evict+0x10/0x10\n     ? lock_acquire+0x190/0x300\n     ? srso_alias_return_thunk+0x5/0xfbef5\n     ? lock_release+0xc8\n---truncated---",
+      "vendors": [
+        "Apple"
+      ],
+      "products": [],
+      "cpes": [],
+      "cvss": {
+        "score": null,
+        "severity": "UNKNOWN",
+        "vector": null
+      },
+      "kev": false,
+      "signals": [],
+      "priority": "P4",
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143535"
+    },
+    {
+      "id": "CVE-2026-143527",
+      "published": "2026-12-07T02:18:22.320",
+      "modified": "2026-12-07T02:18:22.320",
+      "description": "In the Linux kernel, the following vulnerability has been resolved:\n\nxfs: break layouts before swapping extents\n\nXFS_IOC_SWAPEXT does not break pNFS layouts. A client can keep writing\nto blocks that the swap moved to the temporary file. xfs_fsr frees\nthose blocks when it closes that file. The writes then land in whatever\nreuses them.\n\nLock with xfs_ilock2_io_mmap(), as the exchange-range ioctls do.",
+      "vendors": [
+        "Microsoft"
+      ],
+      "products": [],
+      "cpes": [],
+      "cvss": {
+        "score": null,
+        "severity": "UNKNOWN",
+        "vector": null
+      },
+      "kev": false,
+      "signals": [],
+      "priority": "P4",
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143527"
+    },
+    {
+      "id": "CVE-2026-143526",
+      "published": "2026-12-07T02:18:22.210",
+      "modified": "2026-12-07T02:18:22.210",
+      "description": "In the Linux kernel, the following vulnerability has been resolved:\n\nxfs: wait for direct I/O before swapping extents\n\nAn AIO direct write drops the iolock before its bios complete.\nXFS_IOC_SWAPEXT does not wait for it. The write can land in blocks that\nthe swap moved to the temporary file. Once xfs_fsr frees them, the\nwrite corrupts whatever reuses them.\n\nWait for direct I/O first, as exchange-range does.",
+      "vendors": [
+        "Apple",
+        "Microsoft"
+      ],
+      "products": [],
+      "cpes": [],
+      "cvss": {
+        "score": null,
+        "severity": "UNKNOWN",
+        "vector": null
+      },
+      "kev": false,
+      "signals": [],
+      "priority": "P4",
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143526"
+    },
+    {
+      "id": "CVE-2026-143507",
+      "published": "2026-12-07T02:18:19.140",
+      "modified": "2026-12-07T02:18:19.140",
+      "description": "In the Linux kernel, the following vulnerability has been resolved:\n\nscsi: target: iscsi: Check for existing sessions only after authentication\n\nIn the operational-negotiation path (CSG=1), iscsi_target_handle_csg_one()\ncalls iscsi_target_check_for_existing_instances() before\niscsi_conn_authenticated(). An initiator can therefore send a first Login\nPDU with CSG=1, TSIH=0 and no CHAP exchange, carrying the InitiatorName and\nISID of an existing session. The target reinstates that session, which\ntears down the legitimate initiator's connection. Only afterwards does it\nreject the login with AUTH_FAILED.\n\niscsi_check_for_session_reinstatement() matches on ISID, InitiatorName and\nSessionType only. The InitiatorName is not secret, and open-iscsi ISIDs are\na fixed OUI followed by a small session counter. A remote peer with no\ncredentials can thus repeatedly disconnect a CHAP-authenticated session and\nkeep its I/O failing.\n\nThe comment above iscsi_target_check_for_existing_instances() already\nstates the intended invariant:\n\n  NOTE: We check for existing sessions or connections AFTER the initiator\n  has been successfully authenticated in order to protect against faked\n  ISID/TSIH combinations.\n\nThe security-negotiation path (CSG=0) honours this, calling the check only\nonce authentication completes. Move the CSG=1 call below the authentication\ncheck so both paths behave the same. When authentication is not required,\niscsi_conn_authenticated() returns true and behaviour is unchanged.",
+      "vendors": [
+        "Microsoft"
+      ],
+      "products": [],
+      "cpes": [],
+      "cvss": {
+        "score": null,
+        "severity": "UNKNOWN",
+        "vector": null
+      },
+      "kev": false,
+      "signals": [],
+      "priority": "P4",
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143507"
+    },
+    {
+      "id": "CVE-2026-143506",
+      "published": "2026-12-07T02:18:19.010",
+      "modified": "2026-12-07T02:18:19.010",
+      "description": "In the Linux kernel, the following vulnerability has been resolved:\n\nsmb: client: do not let the server grow a write subrequest\n\nsmb2_writev_callback() takes the byte count from the SMB2 WRITE\nresponse, masks it with 0xFFFF if it is larger than the request (for\nold OS/2 servers), and then copies it into wdata->subreq.len.  A server\ncan return a count that is still larger than the request after the\nmask, for example 0x8002 for a 5-byte write or 0xFFFF for a 4 KiB\nwrite, and the subrequest then covers data that was never sent.\n\nnetfs uses the subrequest length to decide how far the write collector\nmay advance.  With a grown subrequest the collector moves collected_to\npast the data that was issued: netfs_writeback_unlock_folios() walks\nfolio_queue slots that were never filled, and\nrolling_buffer_delete_spent() frees folio_queue segments that later\nin-flight subrequests still use.  This is a use-after-free that a\nmalicious or broken server triggers from an ordinary write:\n\n  BUG: KASAN: slab-use-after-free in netfs_limit_iter+0xed4/0x1040\n  Read of size 1 at addr ff11000010561511 by task kworker/u8:4/63\n  Workqueue: events_unbound netfs_write_collection_worker\n   netfs_limit_iter+0xed4/0x1040\n   netfs_retry_writes+0x1410/0x1e90\n   netfs_write_collection+0x2647/0x3880\n   netfs_write_collection_worker+0x1cd/0x3e0\n  Allocated by task 141:\n   netfs_folioq_alloc+0x39a/0x470\n   rolling_buffer_init+0x29/0xc0\n   netfs_create_write_req+0x12f/0x840\n  Freed by task 42:\n   rolling_buffer_delete_spent+0xb1/0x220\n   netfs_write_collection+0x1f62/0x3880\n\nNever change the subrequest length from the response.  If the count is\nstill larger than the request after the mask, fail the write with -EIO\nand record it with a new write_overlarge trace point, like the read\npath does with read_overlarge.  A short count still returns -ENOSPC as\nbefore.\n\nThe folio_queue form of the use-after-free exists since\ncommit cd0277ed0c18 (\"netfs: Use new folio_queue data type and\niterator instead of xarray iter\").",
+      "vendors": [
+        "Apple"
+      ],
+      "products": [],
+      "cpes": [],
+      "cvss": {
+        "score": null,
+        "severity": "UNKNOWN",
+        "vector": null
+      },
+      "kev": false,
+      "signals": [],
+      "priority": "P4",
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143506"
+    },
     {
       "id": "CVE-2026-47855",
       "published": "2026-12-03T08:17:39.747",
@@ -48012,857 +48493,6 @@
       ],
       "priority": "P2",
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-118295"
-    },
-    {
-      "id": "CVE-2026-118294",
-      "published": "2026-11-10T19:19:42.743",
-      "modified": "2026-11-13T17:45:09.327",
-      "description": "Heap-based buffer overflow in Microsoft Office Excel allows an unauthorized attacker to execute code over a network.",
-      "vendors": [
-        "Microsoft"
-      ],
-      "products": [
-        {
-          "vendor": "Microsoft",
-          "product": "365 apps",
-          "version": "-",
-          "cpe": "cpe:2.3:a:microsoft:365_apps:-:*:*:*:enterprise:*:x86:*"
-        },
-        {
-          "vendor": "Microsoft",
-          "product": "microsoft 365",
-          "version": "-",
-          "cpe": "cpe:2.3:a:microsoft:microsoft_365:-:*:*:*:*:macos:*:*"
-        },
-        {
-          "vendor": "Microsoft",
-          "product": "office 2021",
-          "version": "-",
-          "cpe": "cpe:2.3:a:microsoft:office_2021:-:*:*:*:ltsc:macos:-:*"
-        },
-        {
-          "vendor": "Microsoft",
-          "product": "office 2024",
-          "version": "-",
-          "cpe": "cpe:2.3:a:microsoft:office_2024:-:*:*:*:ltsc:macos:-:*"
-        },
-        {
-          "vendor": "Microsoft",
-          "product": "office online server",
-          "version": "*",
-          "cpe": "cpe:2.3:a:microsoft:office_online_server:*:*:*:*:*:*:*:*"
-        }
-      ],
-      "cpes": [
-        "cpe:2.3:a:microsoft:365_apps:-:*:*:*:enterprise:*:x64:*",
-        "cpe:2.3:a:microsoft:365_apps:-:*:*:*:enterprise:*:x86:*",
-        "cpe:2.3:a:microsoft:microsoft_365:-:*:*:*:*:macos:*:*",
-        "cpe:2.3:a:microsoft:office_2021:-:*:*:*:ltsc:-:x64:*",
-        "cpe:2.3:a:microsoft:office_2021:-:*:*:*:ltsc:-:x86:*",
-        "cpe:2.3:a:microsoft:office_2021:-:*:*:*:ltsc:macos:-:*",
-        "cpe:2.3:a:microsoft:office_2024:-:*:*:*:ltsc:-:x64:*",
-        "cpe:2.3:a:microsoft:office_2024:-:*:*:*:ltsc:-:x86:*",
-        "cpe:2.3:a:microsoft:office_2024:-:*:*:*:ltsc:macos:-:*",
-        "cpe:2.3:a:microsoft:office_online_server:*:*:*:*:*:*:*:*"
-      ],
-      "cvss": {
-        "score": 8.8,
-        "severity": "HIGH",
-        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H"
-      },
-      "kev": false,
-      "signals": [
-        "REMOTE"
-      ],
-      "priority": "P2",
-      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-118294"
-    },
-    {
-      "id": "CVE-2026-118293",
-      "published": "2026-11-10T19:19:42.600",
-      "modified": "2026-11-13T17:44:29.273",
-      "description": "Out-of-bounds read in Microsoft Office Excel allows an unauthorized attacker to execute code over a network.",
-      "vendors": [
-        "Microsoft"
-      ],
-      "products": [
-        {
-          "vendor": "Microsoft",
-          "product": "365 apps",
-          "version": "-",
-          "cpe": "cpe:2.3:a:microsoft:365_apps:-:*:*:*:enterprise:*:x86:*"
-        },
-        {
-          "vendor": "Microsoft",
-          "product": "microsoft 365",
-          "version": "-",
-          "cpe": "cpe:2.3:a:microsoft:microsoft_365:-:*:*:*:*:macos:*:*"
-        },
-        {
-          "vendor": "Microsoft",
-          "product": "office 2021",
-          "version": "-",
-          "cpe": "cpe:2.3:a:microsoft:office_2021:-:*:*:*:ltsc:macos:-:*"
-        },
-        {
-          "vendor": "Microsoft",
-          "product": "office 2024",
-          "version": "-",
-          "cpe": "cpe:2.3:a:microsoft:office_2024:-:*:*:*:ltsc:macos:-:*"
-        },
-        {
-          "vendor": "Microsoft",
-          "product": "office online server",
-          "version": "*",
-          "cpe": "cpe:2.3:a:microsoft:office_online_server:*:*:*:*:*:*:*:*"
-        }
-      ],
-      "cpes": [
-        "cpe:2.3:a:microsoft:365_apps:-:*:*:*:enterprise:*:x64:*",
-        "cpe:2.3:a:microsoft:365_apps:-:*:*:*:enterprise:*:x86:*",
-        "cpe:2.3:a:microsoft:microsoft_365:-:*:*:*:*:macos:*:*",
-        "cpe:2.3:a:microsoft:office_2021:-:*:*:*:ltsc:-:x64:*",
-        "cpe:2.3:a:microsoft:office_2021:-:*:*:*:ltsc:-:x86:*",
-        "cpe:2.3:a:microsoft:office_2021:-:*:*:*:ltsc:macos:-:*",
-        "cpe:2.3:a:microsoft:office_2024:-:*:*:*:ltsc:-:x64:*",
-        "cpe:2.3:a:microsoft:office_2024:-:*:*:*:ltsc:-:x86:*",
-        "cpe:2.3:a:microsoft:office_2024:-:*:*:*:ltsc:macos:-:*",
-        "cpe:2.3:a:microsoft:office_online_server:*:*:*:*:*:*:*:*"
-      ],
-      "cvss": {
-        "score": 8.8,
-        "severity": "HIGH",
-        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H"
-      },
-      "kev": false,
-      "signals": [
-        "REMOTE"
-      ],
-      "priority": "P2",
-      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-118293"
-    },
-    {
-      "id": "CVE-2026-118292",
-      "published": "2026-11-10T19:19:42.447",
-      "modified": "2026-11-13T17:39:41.590",
-      "description": "Stack-based buffer overflow in Microsoft Office Excel allows an unauthorized attacker to execute code over a network.",
-      "vendors": [
-        "Microsoft"
-      ],
-      "products": [
-        {
-          "vendor": "Microsoft",
-          "product": "365 apps",
-          "version": "-",
-          "cpe": "cpe:2.3:a:microsoft:365_apps:-:*:*:*:enterprise:*:x86:*"
-        },
-        {
-          "vendor": "Microsoft",
-          "product": "microsoft 365",
-          "version": "-",
-          "cpe": "cpe:2.3:a:microsoft:microsoft_365:-:*:*:*:*:macos:*:*"
-        },
-        {
-          "vendor": "Microsoft",
-          "product": "office 2021",
-          "version": "-",
-          "cpe": "cpe:2.3:a:microsoft:office_2021:-:*:*:*:ltsc:macos:-:*"
-        },
-        {
-          "vendor": "Microsoft",
-          "product": "office 2024",
-          "version": "-",
-          "cpe": "cpe:2.3:a:microsoft:office_2024:-:*:*:*:ltsc:macos:-:*"
-        },
-        {
-          "vendor": "Microsoft",
-          "product": "office online server",
-          "version": "*",
-          "cpe": "cpe:2.3:a:microsoft:office_online_server:*:*:*:*:*:*:*:*"
-        }
-      ],
-      "cpes": [
-        "cpe:2.3:a:microsoft:365_apps:-:*:*:*:enterprise:*:x64:*",
-        "cpe:2.3:a:microsoft:365_apps:-:*:*:*:enterprise:*:x86:*",
-        "cpe:2.3:a:microsoft:microsoft_365:-:*:*:*:*:macos:*:*",
-        "cpe:2.3:a:microsoft:office_2021:-:*:*:*:ltsc:-:x64:*",
-        "cpe:2.3:a:microsoft:office_2021:-:*:*:*:ltsc:-:x86:*",
-        "cpe:2.3:a:microsoft:office_2021:-:*:*:*:ltsc:macos:-:*",
-        "cpe:2.3:a:microsoft:office_2024:-:*:*:*:ltsc:-:x64:*",
-        "cpe:2.3:a:microsoft:office_2024:-:*:*:*:ltsc:-:x86:*",
-        "cpe:2.3:a:microsoft:office_2024:-:*:*:*:ltsc:macos:-:*",
-        "cpe:2.3:a:microsoft:office_online_server:*:*:*:*:*:*:*:*"
-      ],
-      "cvss": {
-        "score": 8.8,
-        "severity": "HIGH",
-        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H"
-      },
-      "kev": false,
-      "signals": [
-        "REMOTE"
-      ],
-      "priority": "P2",
-      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-118292"
-    },
-    {
-      "id": "CVE-2026-116927",
-      "published": "2026-11-10T19:19:20.650",
-      "modified": "2026-11-13T17:39:07.180",
-      "description": "Heap-based buffer overflow in Microsoft Office Excel allows an unauthorized attacker to execute code over a network.",
-      "vendors": [
-        "Microsoft"
-      ],
-      "products": [
-        {
-          "vendor": "Microsoft",
-          "product": "365 apps",
-          "version": "-",
-          "cpe": "cpe:2.3:a:microsoft:365_apps:-:*:*:*:enterprise:*:x86:*"
-        },
-        {
-          "vendor": "Microsoft",
-          "product": "microsoft 365",
-          "version": "-",
-          "cpe": "cpe:2.3:a:microsoft:microsoft_365:-:*:*:*:*:macos:*:*"
-        },
-        {
-          "vendor": "Microsoft",
-          "product": "office 2021",
-          "version": "-",
-          "cpe": "cpe:2.3:a:microsoft:office_2021:-:*:*:*:ltsc:macos:-:*"
-        },
-        {
-          "vendor": "Microsoft",
-          "product": "office 2024",
-          "version": "-",
-          "cpe": "cpe:2.3:a:microsoft:office_2024:-:*:*:*:ltsc:macos:-:*"
-        },
-        {
-          "vendor": "Microsoft",
-          "product": "office online server",
-          "version": "*",
-          "cpe": "cpe:2.3:a:microsoft:office_online_server:*:*:*:*:*:*:*:*"
-        }
-      ],
-      "cpes": [
-        "cpe:2.3:a:microsoft:365_apps:-:*:*:*:enterprise:*:x64:*",
-        "cpe:2.3:a:microsoft:365_apps:-:*:*:*:enterprise:*:x86:*",
-        "cpe:2.3:a:microsoft:microsoft_365:-:*:*:*:*:macos:*:*",
-        "cpe:2.3:a:microsoft:office_2021:-:*:*:*:ltsc:-:x64:*",
-        "cpe:2.3:a:microsoft:office_2021:-:*:*:*:ltsc:-:x86:*",
-        "cpe:2.3:a:microsoft:office_2021:-:*:*:*:ltsc:macos:-:*",
-        "cpe:2.3:a:microsoft:office_2024:-:*:*:*:ltsc:-:x64:*",
-        "cpe:2.3:a:microsoft:office_2024:-:*:*:*:ltsc:-:x86:*",
-        "cpe:2.3:a:microsoft:office_2024:-:*:*:*:ltsc:macos:-:*",
-        "cpe:2.3:a:microsoft:office_online_server:*:*:*:*:*:*:*:*"
-      ],
-      "cvss": {
-        "score": 8.8,
-        "severity": "HIGH",
-        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H"
-      },
-      "kev": false,
-      "signals": [
-        "REMOTE"
-      ],
-      "priority": "P2",
-      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-116927"
-    },
-    {
-      "id": "CVE-2026-111292",
-      "published": "2026-11-10T19:18:26.570",
-      "modified": "2026-11-13T17:37:13.780",
-      "description": "Out-of-bounds read in Microsoft Office Excel allows an unauthorized attacker to disclose information over a network.",
-      "vendors": [
-        "Microsoft"
-      ],
-      "products": [
-        {
-          "vendor": "Microsoft",
-          "product": "365 apps",
-          "version": "-",
-          "cpe": "cpe:2.3:a:microsoft:365_apps:-:*:*:*:enterprise:*:x86:*"
-        },
-        {
-          "vendor": "Microsoft",
-          "product": "microsoft 365",
-          "version": "-",
-          "cpe": "cpe:2.3:a:microsoft:microsoft_365:-:*:*:*:*:macos:*:*"
-        },
-        {
-          "vendor": "Microsoft",
-          "product": "office 2021",
-          "version": "-",
-          "cpe": "cpe:2.3:a:microsoft:office_2021:-:*:*:*:ltsc:macos:-:*"
-        },
-        {
-          "vendor": "Microsoft",
-          "product": "office 2024",
-          "version": "-",
-          "cpe": "cpe:2.3:a:microsoft:office_2024:-:*:*:*:ltsc:macos:-:*"
-        }
-      ],
-      "cpes": [
-        "cpe:2.3:a:microsoft:365_apps:-:*:*:*:enterprise:*:x64:*",
-        "cpe:2.3:a:microsoft:365_apps:-:*:*:*:enterprise:*:x86:*",
-        "cpe:2.3:a:microsoft:microsoft_365:-:*:*:*:*:macos:*:*",
-        "cpe:2.3:a:microsoft:office_2021:-:*:*:*:ltsc:-:x64:*",
-        "cpe:2.3:a:microsoft:office_2021:-:*:*:*:ltsc:-:x86:*",
-        "cpe:2.3:a:microsoft:office_2021:-:*:*:*:ltsc:macos:-:*",
-        "cpe:2.3:a:microsoft:office_2024:-:*:*:*:ltsc:-:x64:*",
-        "cpe:2.3:a:microsoft:office_2024:-:*:*:*:ltsc:-:x86:*",
-        "cpe:2.3:a:microsoft:office_2024:-:*:*:*:ltsc:macos:-:*"
-      ],
-      "cvss": {
-        "score": 6.5,
-        "severity": "MEDIUM",
-        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:N/A:N"
-      },
-      "kev": false,
-      "signals": [
-        "REMOTE"
-      ],
-      "priority": "P3",
-      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-111292"
-    },
-    {
-      "id": "CVE-2026-126858",
-      "published": "2026-11-11T23:17:14.010",
-      "modified": "2026-11-13T17:32:29.643",
-      "description": "Uninitialized resource in ANGLE in Google Chrome on on Windows prior to 157.0.8103.78 allowed a remote attacker to read memory outside the sandbox via a crafted HTML page. (Chromium security severity: High)",
-      "vendors": [
-        "Microsoft"
-      ],
-      "products": [
-        {
-          "vendor": "Microsoft",
-          "product": "windows",
-          "version": "-",
-          "cpe": "cpe:2.3:o:microsoft:windows:-:*:*:*:*:*:*:*"
-        }
-      ],
-      "cpes": [
-        "cpe:2.3:a:google:chrome:*:*:*:*:*:*:*:*",
-        "cpe:2.3:o:microsoft:windows:-:*:*:*:*:*:*:*"
-      ],
-      "cvss": {
-        "score": 4.7,
-        "severity": "MEDIUM",
-        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:L/I:N/A:N"
-      },
-      "kev": false,
-      "signals": [
-        "REMOTE"
-      ],
-      "priority": "P3",
-      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-126858"
-    },
-    {
-      "id": "CVE-2026-78162",
-      "published": "2026-10-19T11:17:19.037",
-      "modified": "2026-11-13T17:17:34.690",
-      "description": "Deserialization of Untrusted Data vulnerability in Apache Camel.\n\n\n\nThis issue affects Apache Camel: from 4.0.0 before 4.18.5, from 4.19.0 before 4.22.1.\n\n\n\nThe camel-hazelcast component applies a default Hazelcast JavaSerializationFilterConfig to the instances it creates from its own configuration, a protection introduced by CVE-2026-43865. That change did not reach two of the configuration paths Camel builds itself, so those paths continued to create Hazelcast instances whose Java deserialization is unrestricted. ReplicatedHazelcastAggregationRepository extends HazelcastAggregationRepository but overrides doStart() without calling super.doStart(), keeping its own copy of the bootstrap block, and therefore never received the filter: a route using it without supplying a hazelcastInstance starts a Hazelcast member that deserializes values read from the backing ReplicatedMap with no class restriction. HazelcastDefaultComponent#getOrCreateHzClientInstance() builds its own ClientConfig when hazelcastMode=client is selected and neither a referenced ClientConfig nor hazelcastConfigUri is supplied, and likewise applied no filter, so client-mode endpoints behaved differently from node-mode endpoints for an otherwise identical configuration. In both cases an attacker able to publish into the Hazelcast cluster that the affected instance is attached to can cause a serialized Java object of their choosing to be deserialized inside Hazelcast's own serialization layer, before Camel processes the exchange, resulting in remote code execution. Hazelcast clusters have neither authentication nor TLS enabled by default. Selecting client mode is a topology choice rather than a security option, so neither path required the deployment to opt in to unsafe behaviour.\n\n\n\nUsers are recommended to upgrade to version 4.23.0, which fixes the issue. If users are on the 4.22.x releases stream, then they are suggested to upgrade to 4.22.1. If users are on the 4.18.x releases stream, then they are suggested to upgrade to 4.18.5. The 4.14.x releases stream and earlier reached end of life before this issue was resolved and will not receive a fix, so deployments on those lines must move to a supported release. For deployments that cannot upgrade immediately, supply an explicit Hazelcast configuration carrying a JavaSerializationFilterConfig, or inject a pre-built HazelcastInstance, since a user-supplied configuration is never overwritten by Camel. Alternatively set the JVM-wide filter -Djdk.serialFilter=!java.net.;java.;javax.;org.apache.camel.;!* and enable Hazelcast cluster authentication and TLS to restrict who can reach the cluster.",
-      "vendors": [
-        "Microsoft"
-      ],
-      "products": [],
-      "cpes": [
-        "cpe:2.3:a:apache:camel:*:*:*:*:*:*:*:*"
-      ],
-      "cvss": {
-        "score": 10.0,
-        "severity": "CRITICAL",
-        "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:H/SI:H/SA:H/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X"
-      },
-      "kev": false,
-      "signals": [
-        "RCE"
-      ],
-      "priority": "P1",
-      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-78162"
-    },
-    {
-      "id": "CVE-2026-108187",
-      "published": "2026-11-10T16:17:14.330",
-      "modified": "2026-11-13T17:17:16.883",
-      "description": "Origin Validation Error in Zoom Workplace for Windows may allow an unauthenticated user to conduct an escalation of privilege via network access.",
-      "vendors": [
-        "Microsoft"
-      ],
-      "products": [],
-      "cpes": [],
-      "cvss": {
-        "score": 8.1,
-        "severity": "HIGH",
-        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:N"
-      },
-      "kev": false,
-      "signals": [
-        "REMOTE"
-      ],
-      "priority": "P2",
-      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-108187"
-    },
-    {
-      "id": "CVE-2026-95377",
-      "published": "2026-11-13T16:19:37.337",
-      "modified": "2026-11-13T16:19:37.337",
-      "description": "OS command injection in the TFTP provisioning module of Zenitel EdgeAudioClient before 9.6.3.0, and 10.x before 10.1.3.0, on VSFF6, VSFF8, VSFF8MP, VSFF8MN, and VSFT devices allows unauthenticated adjacent attackers to execute arbitrary commands as root via a crafted DHCP option 66 (TFTP Server Name) value supplied by a rogue DHCP server on the same network segment. The DHCP-supplied value is passed to a shell without sanitization. Devices using DHCP, the default configuration, are affected on every boot and lease renewal.\n\n\n\nThe same injection is also reachable via the config_update_tftp_server and sw_update_tftp_server configuration fields by an attacker able to modify the device configuration.",
-      "vendors": [
-        "Microsoft"
-      ],
-      "products": [],
-      "cpes": [],
-      "cvss": {
-        "score": 9.4,
-        "severity": "CRITICAL",
-        "vector": "CVSS:4.0/AV:A/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:H/SI:H/SA:H/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:P/AU:Y/R:X/V:X/RE:X/U:X"
-      },
-      "kev": false,
-      "signals": [
-        "REMOTE"
-      ],
-      "priority": "P1",
-      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-95377"
-    },
-    {
-      "id": "CVE-2026-63010",
-      "published": "2026-11-10T17:17:45.800",
-      "modified": "2026-11-13T16:19:29.260",
-      "description": "Group-Office is an enterprise customer relationship management and groupware tool. Prior to versions 6.8.172, 25.0.108, and 26.0.33, a low-privileged user can create manual reminders containing arbitrary HTML/JavaScript and assign them to any other user (including administrators). When the victim's browser polls for pending notifications, the payload renders unsanitized as innerHTML in the ExtJS notification panel, achieving Stored Cross-Site Scripting (XSS) leading to full Account Takeover (ATO) of the victim's session. This issue has been patched in versions 6.8.172, 25.0.108, and 26.0.33.",
-      "vendors": [
-        "Microsoft"
-      ],
-      "products": [],
-      "cpes": [],
-      "cvss": {
-        "score": 8.7,
-        "severity": "HIGH",
-        "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:L/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X"
-      },
-      "kev": false,
-      "signals": [],
-      "priority": "P2",
-      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-63010"
-    },
-    {
-      "id": "CVE-2026-126455",
-      "published": "2026-11-13T10:17:53.670",
-      "modified": "2026-11-13T16:18:35.670",
-      "description": "OpenEMR before 8.5.0 contains multiple missing authorization and SQL injection defects across report, portal, transaction, and immunization components. Low-privileged Front Office clerks can chain these to read arbitrary database tables including users_secure hashes, hijack patient portal identities, and forge approved clinical records.",
-      "vendors": [
-        "Microsoft"
-      ],
-      "products": [],
-      "cpes": [],
-      "cvss": {
-        "score": 8.6,
-        "severity": "HIGH",
-        "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X"
-      },
-      "kev": false,
-      "signals": [],
-      "priority": "P2",
-      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-126455"
-    },
-    {
-      "id": "CVE-2026-125328",
-      "published": "2026-11-10T19:21:10.130",
-      "modified": "2026-11-13T16:17:46.517",
-      "description": "pgEdge Go LLM Library provides a unified Go interface for multiple LLM providers with streaming, tool calling, retries, and an HTTP and server-sent events proxy. From 0.1.0 until 0.2.0, GET /v1/health in llm/proxy/handlers.go uses handleHealth to ping providers with the operator's real credentials and returns their error text, while the Authorize hook in llm/proxy/proxy.go permits access by default when the consuming application does not configure it. When a provider rejects the configured credential, a remote caller who can reach the proxy can obtain part of the operator's third-party provider API key from the resulting error. This issue is fixed in version 0.2.0.",
-      "vendors": [
-        "Microsoft"
-      ],
-      "products": [],
-      "cpes": [],
-      "cvss": {
-        "score": 5.8,
-        "severity": "MEDIUM",
-        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:L/I:N/A:N"
-      },
-      "kev": false,
-      "signals": [],
-      "priority": "P3",
-      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-125328"
-    },
-    {
-      "id": "CVE-2026-125325",
-      "published": "2026-11-10T18:17:33.857",
-      "modified": "2026-11-13T16:17:45.530",
-      "description": "pgEdge RAG Server is an API server for retrieval-augmented generation over PostgreSQL content using pgvector. Prior to 2.0.0, the BM25 keyword index is a single per-pipeline object shared by the unauthenticated query endpoint, and concurrent requests lock its clear, refill, and search operations separately. This allows one request to search a corpus populated through another request's search filter, which can return documents belonging to a different tenant or customer without malformed input. The affected responses cannot be identified retrospectively from the server logs. This issue is fixed in version 2.0.0.",
-      "vendors": [
-        "Microsoft"
-      ],
-      "products": [],
-      "cpes": [],
-      "cvss": {
-        "score": 5.9,
-        "severity": "MEDIUM",
-        "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:N/A:N"
-      },
-      "kev": false,
-      "signals": [],
-      "priority": "P3",
-      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-125325"
-    },
-    {
-      "id": "CVE-2026-125320",
-      "published": "2026-11-10T18:17:33.213",
-      "modified": "2026-11-13T16:17:44.500",
-      "description": "pgEdge Postgres MCP Server enables SQL queries against PostgreSQL databases through Model Context Protocol compatible clients. Prior to 1.1.0, the HTTP transport did not validate the Origin header on incoming requests. A user who visited an attacker-controlled page could be targeted through DNS rebinding, allowing the page to reach a locally running server and read schemas and query results from configured databases. The issue affected deployments with the HTTP transport enabled on a machine that also ran a browser, while the default stdio transport was not reachable through this path. This issue is fixed in version 1.1.0.",
-      "vendors": [
-        "Microsoft"
-      ],
-      "products": [],
-      "cpes": [],
-      "cvss": {
-        "score": 5.3,
-        "severity": "MEDIUM",
-        "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:H/I:N/A:N"
-      },
-      "kev": false,
-      "signals": [],
-      "priority": "P3",
-      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-125320"
-    },
-    {
-      "id": "CVE-2026-113560",
-      "published": "2026-11-10T21:18:49.823",
-      "modified": "2026-11-13T16:13:27.593",
-      "description": "Audition is affected by an Incorrect Authorization vulnerability that could result in arbitrary code execution in the context of the current user. An attacker could exploit this vulnerability to execute arbitrary code. Exploit depends on conditions beyond the attacker's control. Exploitation of this issue requires user interaction in that a victim must open a malicious file. Scope is changed.",
-      "vendors": [
-        "Apple",
-        "Microsoft"
-      ],
-      "products": [
-        {
-          "vendor": "Apple",
-          "product": "macos",
-          "version": "-",
-          "cpe": "cpe:2.3:o:apple:macos:-:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Microsoft",
-          "product": "windows",
-          "version": "-",
-          "cpe": "cpe:2.3:o:microsoft:windows:-:*:*:*:*:*:*:*"
-        }
-      ],
-      "cpes": [
-        "cpe:2.3:a:adobe:audition:*:*:*:*:*:*:*:*",
-        "cpe:2.3:o:apple:macos:-:*:*:*:*:*:*:*",
-        "cpe:2.3:o:microsoft:windows:-:*:*:*:*:*:*:*"
-      ],
-      "cvss": {
-        "score": 7.7,
-        "severity": "HIGH",
-        "vector": "CVSS:3.1/AV:L/AC:H/PR:N/UI:R/S:C/C:H/I:H/A:H"
-      },
-      "kev": false,
-      "signals": [
-        "RCE"
-      ],
-      "priority": "P2",
-      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-113560"
-    },
-    {
-      "id": "CVE-2026-113562",
-      "published": "2026-11-10T21:18:49.980",
-      "modified": "2026-11-13T16:10:15.870",
-      "description": "Audition is affected by an Improper Input Validation vulnerability that could result in arbitrary code execution in the context of the current user. An attacker could exploit this vulnerability to execute arbitrary code. Exploit depends on conditions beyond the attacker's control. Exploitation of this issue requires user interaction in that a victim must open a malicious file. Scope is changed.",
-      "vendors": [
-        "Apple",
-        "Microsoft"
-      ],
-      "products": [
-        {
-          "vendor": "Apple",
-          "product": "macos",
-          "version": "-",
-          "cpe": "cpe:2.3:o:apple:macos:-:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Microsoft",
-          "product": "windows",
-          "version": "-",
-          "cpe": "cpe:2.3:o:microsoft:windows:-:*:*:*:*:*:*:*"
-        }
-      ],
-      "cpes": [
-        "cpe:2.3:a:adobe:audition:*:*:*:*:*:*:*:*",
-        "cpe:2.3:o:apple:macos:-:*:*:*:*:*:*:*",
-        "cpe:2.3:o:microsoft:windows:-:*:*:*:*:*:*:*"
-      ],
-      "cvss": {
-        "score": 7.7,
-        "severity": "HIGH",
-        "vector": "CVSS:3.1/AV:L/AC:H/PR:N/UI:R/S:C/C:H/I:H/A:H"
-      },
-      "kev": false,
-      "signals": [
-        "RCE"
-      ],
-      "priority": "P2",
-      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-113562"
-    },
-    {
-      "id": "CVE-2026-126982",
-      "published": "2026-11-13T00:20:13.250",
-      "modified": "2026-11-13T16:05:40.350",
-      "description": "A type allow-list bypass in the BSON serialization library of the MongoDB C# Driver allows a type-restriction check to be circumvented when polymorphic data is deserialized into loosely typed members. An unauthorized party who can supply or plant BSON/JSON data that the application later deserializes can cause the application process to instantiate .NET types outside the intended allow-list and populate them with unauthorized party-controlled values. In applications that contain a suitable gadget type, this can lead to arbitrary code execution in the context of the application, with corresponding loss of confidentiality, integrity, and availability. No special privileges beyond the ability to introduce data the application reads are required.",
-      "vendors": [
-        "Microsoft"
-      ],
-      "products": [],
-      "cpes": [],
-      "cvss": {
-        "score": 7.7,
-        "severity": "HIGH",
-        "vector": "CVSS:4.0/AV:N/AC:H/AT:N/PR:L/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X"
-      },
-      "kev": false,
-      "signals": [
-        "RCE"
-      ],
-      "priority": "P2",
-      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-126982"
-    },
-    {
-      "id": "CVE-2026-113563",
-      "published": "2026-11-10T21:18:50.270",
-      "modified": "2026-11-13T16:05:02.280",
-      "description": "Audition is affected by a Violation of Secure Design Principles vulnerability that could result in arbitrary code execution in the context of the current user. An attacker could exploit this vulnerability to execute arbitrary code. Exploitation of this issue requires user interaction in that a victim must open a malicious file. Scope is changed.",
-      "vendors": [
-        "Apple",
-        "Microsoft"
-      ],
-      "products": [
-        {
-          "vendor": "Apple",
-          "product": "macos",
-          "version": "-",
-          "cpe": "cpe:2.3:o:apple:macos:-:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Microsoft",
-          "product": "windows",
-          "version": "-",
-          "cpe": "cpe:2.3:o:microsoft:windows:-:*:*:*:*:*:*:*"
-        }
-      ],
-      "cpes": [
-        "cpe:2.3:a:adobe:audition:*:*:*:*:*:*:*:*",
-        "cpe:2.3:o:apple:macos:-:*:*:*:*:*:*:*",
-        "cpe:2.3:o:microsoft:windows:-:*:*:*:*:*:*:*"
-      ],
-      "cvss": {
-        "score": 8.6,
-        "severity": "HIGH",
-        "vector": "CVSS:3.1/AV:L/AC:L/PR:N/UI:R/S:C/C:H/I:H/A:H"
-      },
-      "kev": false,
-      "signals": [
-        "RCE"
-      ],
-      "priority": "P2",
-      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-113563"
-    },
-    {
-      "id": "CVE-2026-113565",
-      "published": "2026-11-10T21:18:50.423",
-      "modified": "2026-11-13T16:03:42.733",
-      "description": "Audition is affected by an out-of-bounds write vulnerability that could result in arbitrary code execution in the context of the current user. Exploitation of this issue requires user interaction in that a victim must open a malicious file.",
-      "vendors": [
-        "Apple",
-        "Microsoft"
-      ],
-      "products": [
-        {
-          "vendor": "Apple",
-          "product": "macos",
-          "version": "-",
-          "cpe": "cpe:2.3:o:apple:macos:-:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Microsoft",
-          "product": "windows",
-          "version": "-",
-          "cpe": "cpe:2.3:o:microsoft:windows:-:*:*:*:*:*:*:*"
-        }
-      ],
-      "cpes": [
-        "cpe:2.3:a:adobe:audition:*:*:*:*:*:*:*:*",
-        "cpe:2.3:o:apple:macos:-:*:*:*:*:*:*:*",
-        "cpe:2.3:o:microsoft:windows:-:*:*:*:*:*:*:*"
-      ],
-      "cvss": {
-        "score": 7.8,
-        "severity": "HIGH",
-        "vector": "CVSS:3.1/AV:L/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H"
-      },
-      "kev": false,
-      "signals": [
-        "RCE"
-      ],
-      "priority": "P2",
-      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-113565"
-    },
-    {
-      "id": "CVE-2026-113567",
-      "published": "2026-11-10T21:18:50.580",
-      "modified": "2026-11-13T16:02:19.650",
-      "description": "Audition is affected by an out-of-bounds write vulnerability that could result in arbitrary code execution in the context of the current user. Exploitation of this issue requires user interaction in that a victim must open a malicious file.",
-      "vendors": [
-        "Apple",
-        "Microsoft"
-      ],
-      "products": [
-        {
-          "vendor": "Apple",
-          "product": "macos",
-          "version": "-",
-          "cpe": "cpe:2.3:o:apple:macos:-:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Microsoft",
-          "product": "windows",
-          "version": "-",
-          "cpe": "cpe:2.3:o:microsoft:windows:-:*:*:*:*:*:*:*"
-        }
-      ],
-      "cpes": [
-        "cpe:2.3:a:adobe:audition:*:*:*:*:*:*:*:*",
-        "cpe:2.3:o:apple:macos:-:*:*:*:*:*:*:*",
-        "cpe:2.3:o:microsoft:windows:-:*:*:*:*:*:*:*"
-      ],
-      "cvss": {
-        "score": 7.8,
-        "severity": "HIGH",
-        "vector": "CVSS:3.1/AV:L/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H"
-      },
-      "kev": false,
-      "signals": [
-        "RCE"
-      ],
-      "priority": "P2",
-      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-113567"
-    },
-    {
-      "id": "CVE-2026-126867",
-      "published": "2026-11-11T23:17:15.230",
-      "modified": "2026-11-13T15:48:58.493",
-      "description": "Use after free in Browser in Google Chrome on on Windows prior to 157.0.8103.78 allowed a remote attacker to potentially execute arbitrary code outside the sandbox via a crafted HTML page. (Chromium security severity: High)",
-      "vendors": [
-        "Microsoft"
-      ],
-      "products": [
-        {
-          "vendor": "Microsoft",
-          "product": "windows",
-          "version": "-",
-          "cpe": "cpe:2.3:o:microsoft:windows:-:*:*:*:*:*:*:*"
-        }
-      ],
-      "cpes": [
-        "cpe:2.3:a:google:chrome:*:*:*:*:*:*:*:*",
-        "cpe:2.3:o:microsoft:windows:-:*:*:*:*:*:*:*"
-      ],
-      "cvss": {
-        "score": 8.8,
-        "severity": "HIGH",
-        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H"
-      },
-      "kev": false,
-      "signals": [
-        "REMOTE"
-      ],
-      "priority": "P2",
-      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-126867"
-    },
-    {
-      "id": "CVE-2026-126871",
-      "published": "2026-11-11T23:17:15.780",
-      "modified": "2026-11-13T15:48:07.490",
-      "description": "Out of bounds read in Skia in Google Chrome on on Mac prior to 157.0.8103.78 allowed a remote attacker to read memory outside the sandbox via a crafted HTML page. (Chromium security severity: High)",
-      "vendors": [
-        "Apple"
-      ],
-      "products": [
-        {
-          "vendor": "Apple",
-          "product": "macos",
-          "version": "-",
-          "cpe": "cpe:2.3:o:apple:macos:-:*:*:*:*:*:*:*"
-        }
-      ],
-      "cpes": [
-        "cpe:2.3:a:google:chrome:*:*:*:*:*:*:*:*",
-        "cpe:2.3:o:apple:macos:-:*:*:*:*:*:*:*"
-      ],
-      "cvss": {
-        "score": 4.7,
-        "severity": "MEDIUM",
-        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:L/I:N/A:N"
-      },
-      "kev": false,
-      "signals": [
-        "REMOTE"
-      ],
-      "priority": "P3",
-      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-126871"
-    },
-    {
-      "id": "CVE-2026-126873",
-      "published": "2026-11-11T23:17:16.040",
-      "modified": "2026-11-13T15:47:45.330",
-      "description": "Use after free in Extensions in Google Chrome on on Windows prior to 157.0.8103.78 allowed a remote attacker leveraging social engineering to execute arbitrary code outside the sandbox via a crafted HTML page. (Chromium security severity: High)",
-      "vendors": [
-        "Microsoft"
-      ],
-      "products": [
-        {
-          "vendor": "Microsoft",
-          "product": "windows",
-          "version": "-",
-          "cpe": "cpe:2.3:o:microsoft:windows:-:*:*:*:*:*:*:*"
-        }
-      ],
-      "cpes": [
-        "cpe:2.3:a:google:chrome:*:*:*:*:*:*:*:*",
-        "cpe:2.3:o:microsoft:windows:-:*:*:*:*:*:*:*"
-      ],
-      "cvss": {
-        "score": 8.8,
-        "severity": "HIGH",
-        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H"
-      },
-      "kev": false,
-      "signals": [
-        "REMOTE"
-      ],
-      "priority": "P2",
-      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-126873"
-    },
-    {
-      "id": "CVE-2026-128049",
-      "published": "2026-11-13T10:18:10.820",
-      "modified": "2026-11-13T15:45:24.843",
-      "description": "OpenMage Magento LTS before 20.18.2 and 21.0.0-beta1 before 21.0.0-beta3 contains a cross-site request forgery vulnerability in the admin and storefront OAuth confirm and confirmSimple actions, which accept GET requests without form-key validation. Attackers holding OAuth consumer credentials can lure a logged-in administrator or customer to a crafted confirm URL that authorizes the attacker's request token, then exchange it at /oauth/token for a persistent REST API access token bound to the victim.",
-      "vendors": [
-        "Microsoft"
-      ],
-      "products": [],
-      "cpes": [],
-      "cvss": {
-        "score": 9.4,
-        "severity": "CRITICAL",
-        "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:P/VC:H/VI:H/VA:H/SC:H/SI:H/SA:H/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X"
-      },
-      "kev": false,
-      "signals": [],
-      "priority": "P2",
-      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-128049"
     }
   ],
   "kev": [
@@ -50683,11 +50313,11 @@
   ],
   "statistics": {
     "total_relevant_cves": 1000,
-    "critical": 97,
-    "high": 519,
-    "medium": 344,
+    "critical": 94,
+    "high": 504,
+    "medium": 338,
     "kev": 4,
-    "p1": 56,
-    "p2": 561
+    "p1": 54,
+    "p2": 545
   }
 }
