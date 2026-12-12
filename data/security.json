@@ -1,6 +1,93 @@
 {
-  "updated": "2026-12-11T11:02:24.615685+00:00",
+  "updated": "2026-12-12T04:13:09.022284+00:00",
   "cves": [
+    {
+      "id": "CVE-2026-147425",
+      "published": "2026-12-09T09:18:17.313",
+      "modified": "2026-12-12T02:17:42.943",
+      "description": "Netty's MQTT codec trusts the attacker-declared Remaining Length of an inbound `SUBACK` or `UNSUBACK` packet. `MqttDecoder.decodeSubackPayload()` and `MqttDecoder.decodeUnsubAckPayload()` pass the value derived from it (`bytesRemainingInVariablePart`) directly as the initial capacity of an `ArrayList`. This happens before any payload bytes are read and with no upper bound. The Remaining Length can be as large as 268,435,455, so a packet of about 7 bytes can force the JVM to eagerly allocate a very large backing array.  The result is denial of service. When the application has raised `maxBytesInMessage` above its default of 8092, a single small packet can trigger a heap allocation of roughly 1 GB to 2 GB and an `OutOfMemoryError`. This disrupts the MQTT client and any other services sharing the same JVM. With the default `maxBytesInMessage`, the oversized packet is rejected with a `TooLongFrameException` before the allocation, and the per-packet allocation stays small, about 65 KB. The attacker must be able to send `SUBACK` or `UNSUBACK` packets to the client, for example as a malicious or compromised broker, or as a network attacker on an unencrypted MQTT connection. No authentication or user interaction is needed on the client.  Users of `io.netty:netty-codec-mqtt` are affected if they use `MqttDecoder` in a client pipeline that receives broker responses. The affected versions are 4.1.52.Final through 4.1.139.Final and 4.2.0.Final through 4.2.19.Final. The risk is greatest where `maxBytesInMessage` has been raised well above the default, as is common in IoT and telemetry workloads.  Exposure can be reduced, though not eliminated, by keeping `maxBytesInMessage` at a conservative value that matches the expected maximum MQTT message size, since this limits the size of the per-packet allocation.  ---",
+      "vendors": [
+        "Microsoft"
+      ],
+      "products": [],
+      "cpes": [],
+      "cvss": {
+        "score": 7.5,
+        "severity": "HIGH",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+      },
+      "kev": false,
+      "signals": [
+        "REMOTE",
+        "DOS"
+      ],
+      "priority": "P2",
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-147425"
+    },
+    {
+      "id": "CVE-2026-147406",
+      "published": "2026-12-09T09:18:15.747",
+      "modified": "2026-12-12T02:17:42.757",
+      "description": "Netty's kqueue native transport does not detect a TCP connection reset (RST) that arrives after the remote peer has half-closed the connection. When a channel has `ALLOW_HALF_CLOSURE` enabled, receiving a FIN causes the transport to shut down input, set `inputClosedSeenErrorOnRead`, and disable the socket read-hangup filter. After that point, `shouldBreakReadReady()` makes read processing return early. A later RST therefore produces no actionable event, and the channel is never closed, deregistered, or reported to the application (no `channelInactive` fires).  An unauthenticated remote peer can send a FIN followed by an RST on each connection to leak one server-side channel per connection. Each leaked channel retains its socket file descriptor, `Channel` object, pipeline, and buffers. Repeating this exhausts the process's file-descriptor limit, after which the server can no longer accept new connections, resulting in denial of service. No authentication or user interaction is required. This is the kqueue counterpart of the epoll transport issue CVE-2026-42577, and that fix does not cover this artifact.  Affected are users of `netty-transport-classes-kqueue` (macOS and BSD hosts) who use the kqueue transport, for example `KQueueEventLoopGroup` with `KQueueServerSocketChannel`, with the `ALLOW_HALF_CLOSURE` channel option set to `true`. Deployments that do not enable `ALLOW_HALF_CLOSURE` are not exposed through this path.  Exposure can be reduced, though not eliminated, by adding an idle-timeout handler such as `IdleStateHandler` to bound the lifetime of stale half-closed channels. Connections can be re-established faster than a coarse timeout reclaims them, so the leak can still occur.  ---",
+      "vendors": [
+        "Apple"
+      ],
+      "products": [],
+      "cpes": [],
+      "cvss": {
+        "score": 7.5,
+        "severity": "HIGH",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+      },
+      "kev": false,
+      "signals": [
+        "DOS"
+      ],
+      "priority": "P2",
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-147406"
+    },
+    {
+      "id": "CVE-2026-96516",
+      "published": "2026-12-12T01:17:12.883",
+      "modified": "2026-12-12T01:17:13.027",
+      "description": "A flaw was found in scap-security-guide (ComplianceAsCode/content). Several bash remediation scripts that set file permissions on user initialization files in home directories follow symbolic links when applying chmod operations. Because OpenSCAP remediation runs as root and user home directories are user-writable, a low privileged local user can create a symbolic link from a user initialization file name (such as .bashrc, .profile, .netrc, or .bash_history) pointing to an arbitrary system file. When remediation is subsequently executed, the permission change follows the symlink and is applied to the target file. This can strip setuid bits from critical system binaries or remove access permissions from essential system files, resulting in a denial of service.",
+      "vendors": [
+        "Microsoft"
+      ],
+      "products": [],
+      "cpes": [],
+      "cvss": {
+        "score": 6.6,
+        "severity": "MEDIUM",
+        "vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:R/S:U/C:N/I:H/A:H"
+      },
+      "kev": false,
+      "signals": [
+        "DOS"
+      ],
+      "priority": "P3",
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-96516"
+    },
+    {
+      "id": "CVE-2026-118866",
+      "published": "2026-12-12T01:17:08.610",
+      "modified": "2026-12-12T01:17:08.803",
+      "description": "A flaw was found in PackageKit when used with the classic DNF backend. An active local user can use UpdatePackages with ONLY_TRUSTED and without ALLOW_DOWNGRADE to install an older install-only package such as a prior kernel build. PackageKit authorizes this as a normal system update, while the backend installs the older NEVRA alongside the current kernel. Combined with RHEL kernel install behavior that updates the GRUB default entry, this can cause the system to boot into a historical kernel after reboot, undoing the administrator's patched kernel state and potentially re-exposing known kernel vulnerabilities present in that older build.",
+      "vendors": [
+        "Red Hat"
+      ],
+      "products": [],
+      "cpes": [],
+      "cvss": {
+        "score": 5.5,
+        "severity": "MEDIUM",
+        "vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:N/I:H/A:N"
+      },
+      "kev": false,
+      "signals": [],
+      "priority": "P3",
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-118866"
+    },
     {
       "id": "CVE-2026-82976",
       "published": "2026-11-03T19:18:10.850",
@@ -31948,173 +32035,6 @@
       "signals": [],
       "priority": "P2",
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2023-3567"
-    },
-    {
-      "id": "CVE-2023-39417",
-      "published": "2023-08-11T13:15:09.870",
-      "modified": "2026-11-26T21:17:02.497",
-      "description": "IN THE EXTENSION SCRIPT, a SQL Injection vulnerability was found in PostgreSQL if it uses @extowner@, @extschema@, or @extschema:...@ inside a quoting construct (dollar quoting, '', or \"\"). If an administrator has installed files of a vulnerable, trusted, non-bundled extension, an attacker with database-level CREATE privilege can execute arbitrary code as the bootstrap superuser.",
-      "vendors": [
-        "Red Hat"
-      ],
-      "products": [
-        {
-          "vendor": "Red Hat",
-          "product": "software collections",
-          "version": "-",
-          "cpe": "cpe:2.3:a:redhat:software_collections:-:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux",
-          "version": "8.0",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux:8.0:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux",
-          "version": "9.0",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux:9.0:*:*:*:*:*:*:*"
-        }
-      ],
-      "cpes": [
-        "cpe:2.3:a:postgresql:postgresql:*:*:*:*:*:*:*:*",
-        "cpe:2.3:a:redhat:software_collections:-:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux:8.0:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux:9.0:*:*:*:*:*:*:*",
-        "cpe:2.3:o:debian:debian_linux:8.0:*:*:*:*:*:*:*",
-        "cpe:2.3:o:debian:debian_linux:11.0:*:*:*:*:*:*:*",
-        "cpe:2.3:o:debian:debian_linux:12.0:*:*:*:*:*:*:*"
-      ],
-      "cvss": {
-        "score": 7.5,
-        "severity": "HIGH",
-        "vector": "CVSS:3.1/AV:N/AC:H/PR:L/UI:N/S:U/C:H/I:H/A:H"
-      },
-      "kev": false,
-      "signals": [],
-      "priority": "P2",
-      "url": "https://nvd.nist.gov/vuln/detail/CVE-2023-39417"
-    },
-    {
-      "id": "CVE-2023-39198",
-      "published": "2023-11-09T20:15:08.730",
-      "modified": "2026-11-26T21:17:02.317",
-      "description": "A race condition was found in the QXL driver in the Linux kernel. The qxl_mode_dumb_create() function dereferences the qobj returned by the qxl_gem_object_create_with_handle(), but the handle is the only one holding a reference to it. This flaw allows an attacker to guess the returned handle value and trigger a use-after-free issue, potentially leading to a denial of service or privilege escalation.",
-      "vendors": [
-        "Red Hat"
-      ],
-      "products": [
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux",
-          "version": "8.0",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux:8.0:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux",
-          "version": "9.0",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux:9.0:*:*:*:*:*:*:*"
-        }
-      ],
-      "cpes": [
-        "cpe:2.3:o:linux:linux_kernel:*:*:*:*:*:*:*:*",
-        "cpe:2.3:o:linux:linux_kernel:6.5:rc1:*:*:*:*:*:*",
-        "cpe:2.3:o:linux:linux_kernel:6.5:rc2:*:*:*:*:*:*",
-        "cpe:2.3:o:linux:linux_kernel:6.5:rc3:*:*:*:*:*:*",
-        "cpe:2.3:o:linux:linux_kernel:6.5:rc4:*:*:*:*:*:*",
-        "cpe:2.3:o:linux:linux_kernel:6.5:rc5:*:*:*:*:*:*",
-        "cpe:2.3:o:linux:linux_kernel:6.5:rc6:*:*:*:*:*:*",
-        "cpe:2.3:o:fedoraproject:fedora:38:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux:8.0:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux:9.0:*:*:*:*:*:*:*"
-      ],
-      "cvss": {
-        "score": 7.5,
-        "severity": "HIGH",
-        "vector": "CVSS:3.1/AV:L/AC:H/PR:H/UI:N/S:C/C:H/I:H/A:H"
-      },
-      "kev": false,
-      "signals": [
-        "PRIVILEGE_ESCALATION",
-        "DOS"
-      ],
-      "priority": "P2",
-      "url": "https://nvd.nist.gov/vuln/detail/CVE-2023-39198"
-    },
-    {
-      "id": "CVE-2023-39193",
-      "published": "2023-10-09T18:15:10.303",
-      "modified": "2026-11-26T21:17:02.117",
-      "description": "A flaw was found in the Netfilter subsystem in the Linux kernel. The sctp_mt_check did not validate the flag_count field. This flaw allows a local privileged (CAP_NET_ADMIN) attacker to trigger an out-of-bounds read, leading to a crash or information disclosure.",
-      "vendors": [
-        "Red Hat"
-      ],
-      "products": [
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux",
-          "version": "8.0",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux:8.0:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux",
-          "version": "9.0",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux:9.0:*:*:*:*:*:*:*"
-        }
-      ],
-      "cpes": [
-        "cpe:2.3:o:linux:linux_kernel:*:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux:8.0:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux:9.0:*:*:*:*:*:*:*",
-        "cpe:2.3:o:fedoraproject:fedora:38:*:*:*:*:*:*:*"
-      ],
-      "cvss": {
-        "score": 6.1,
-        "severity": "MEDIUM",
-        "vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:N/A:L"
-      },
-      "kev": false,
-      "signals": [
-        "INFORMATION_DISCLOSURE"
-      ],
-      "priority": "P3",
-      "url": "https://nvd.nist.gov/vuln/detail/CVE-2023-39193"
-    },
-    {
-      "id": "CVE-2023-39192",
-      "published": "2023-10-09T18:15:10.233",
-      "modified": "2026-11-26T21:17:01.903",
-      "description": "A flaw was found in the Netfilter subsystem in the Linux kernel. The xt_u32 module did not validate the fields in the xt_u32 structure. This flaw allows a local privileged attacker to trigger an out-of-bounds read by setting the size fields with a value beyond the array boundaries, leading to a crash or information disclosure.",
-      "vendors": [
-        "Red Hat"
-      ],
-      "products": [
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux",
-          "version": "8.0",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux:8.0:*:*:*:*:*:*:*"
-        }
-      ],
-      "cpes": [
-        "cpe:2.3:o:linux:linux_kernel:*:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux:8.0:*:*:*:*:*:*:*",
-        "cpe:2.3:o:fedoraproject:fedora:38:*:*:*:*:*:*:*"
-      ],
-      "cvss": {
-        "score": 6.7,
-        "severity": "MEDIUM",
-        "vector": "CVSS:3.1/AV:L/AC:L/PR:H/UI:N/S:C/C:H/I:N/A:L"
-      },
-      "kev": false,
-      "signals": [
-        "INFORMATION_DISCLOSURE"
-      ],
-      "priority": "P3",
-      "url": "https://nvd.nist.gov/vuln/detail/CVE-2023-39192"
     }
   ],
   "kev": [
