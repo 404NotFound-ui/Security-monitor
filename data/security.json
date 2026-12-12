@@ -1,6 +1,110 @@
 {
-  "updated": "2026-12-12T04:13:09.022284+00:00",
+  "updated": "2026-12-12T19:44:49.845500+00:00",
   "cves": [
+    {
+      "id": "CVE-2026-143856",
+      "published": "2026-12-12T19:19:45.787",
+      "modified": "2026-12-12T19:19:45.787",
+      "description": "Missing timeout vulnerability in elixir-mint mint allows a malicious HTTP/2 server to block the calling process indefinitely, including past the timeout given to Mint.HTTP.recv/3.\n\nMint.HTTP2 acknowledges every PING frame with a blocking send from inside stream/2 and recv/3. The transport sets no send timeout, so when the server stops reading and the socket's send buffer is full, the send never returns. A server that floods PING frames and never reads makes the next acknowledgement block forever, and neither the caller's own receive timeout nor the timeout passed to recv/3 can fire.\n\nThis issue affects mint: from 0.1.0 before 1.12.0.",
+      "vendors": [
+        "Microsoft"
+      ],
+      "products": [],
+      "cpes": [],
+      "cvss": {
+        "score": 6.3,
+        "severity": "MEDIUM",
+        "vector": "CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:N/VC:N/VI:N/VA:L/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X"
+      },
+      "kev": false,
+      "signals": [],
+      "priority": "P3",
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143856"
+    },
+    {
+      "id": "CVE-2026-123146",
+      "published": "2026-11-19T16:19:32.003",
+      "modified": "2026-12-12T19:19:44.153",
+      "description": "A flaw was found in OpenShift Virtualization's SSP operator. A user able to create an SSP resource with token generation enabled can cause the operator to bind the vm-console-proxy ServiceAccount in the resource's namespace to a privileged, fixed-name ClusterRoleBinding. A namespace editor who can request a token for that ServiceAccount can then use its authority to obtain credentials outside their namespace. Cluster-administrator escalation was demonstrated on the tested installations.",
+      "vendors": [
+        "Red Hat"
+      ],
+      "products": [],
+      "cpes": [],
+      "cvss": {
+        "score": 9.9,
+        "severity": "CRITICAL",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:C/C:H/I:H/A:H"
+      },
+      "kev": false,
+      "signals": [],
+      "priority": "P2",
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-123146"
+    },
+    {
+      "id": "CVE-2026-150675",
+      "published": "2026-12-12T17:19:28.610",
+      "modified": "2026-12-12T17:19:28.610",
+      "description": "@better-auth/electron 1.5.0-beta.12 before 1.7.16 and 1.8.0-beta.0 before 1.8.0-beta.5 contains an authentication bypass vulnerability that lets attackers skip two-factor authentication using desktop authorization codes issued before the second factor. Attackers who know a user's password can complete the first factor in the desktop sign-in flow and exchange the code at the electron token endpoint for a full session.",
+      "vendors": [
+        "Microsoft"
+      ],
+      "products": [],
+      "cpes": [],
+      "cvss": {
+        "score": 9.1,
+        "severity": "CRITICAL",
+        "vector": "CVSS:4.0/AV:N/AC:H/AT:P/PR:N/UI:N/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X"
+      },
+      "kev": false,
+      "signals": [
+        "AUTH_BYPASS"
+      ],
+      "priority": "P2",
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-150675"
+    },
+    {
+      "id": "CVE-2026-150643",
+      "published": "2026-12-12T17:19:22.397",
+      "modified": "2026-12-12T17:19:22.397",
+      "description": "Soul before 0.14.3 contains an insufficient session expiration vulnerability that allows attackers with a stolen token to keep sessions alive indefinitely by confusing access and refresh tokens. Because decodeToken() verifies only signatures and refreshAccessToken() never revokes refresh tokens, attackers can use refresh tokens for API access after logout or repeatedly exchange access tokens for new refresh tokens.",
+      "vendors": [
+        "Microsoft"
+      ],
+      "products": [],
+      "cpes": [],
+      "cvss": {
+        "score": 6.3,
+        "severity": "MEDIUM",
+        "vector": "CVSS:4.0/AV:N/AC:H/AT:P/PR:N/UI:N/VC:L/VI:L/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X"
+      },
+      "kev": false,
+      "signals": [],
+      "priority": "P3",
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-150643"
+    },
+    {
+      "id": "CVE-2026-126455",
+      "published": "2026-11-13T10:17:53.670",
+      "modified": "2026-12-12T17:19:15.653",
+      "description": "OpenEMR before 8.5.0 contains a missing authorization vulnerability in interface/patient_file/transaction/add_transaction.php that allows low-privileged users to read and modify any patient's transactions. Authenticated Front Office users can enumerate the transid parameter to read other patients' referrals and overwrite fields, writing forged referrals into charts.",
+      "vendors": [
+        "Microsoft"
+      ],
+      "products": [],
+      "cpes": [
+        "cpe:2.3:a:open-emr:openemr:*:*:*:*:*:*:*:*"
+      ],
+      "cvss": {
+        "score": 7.1,
+        "severity": "HIGH",
+        "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:L/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X"
+      },
+      "kev": false,
+      "signals": [],
+      "priority": "P2",
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-126455"
+    },
     {
       "id": "CVE-2026-147425",
       "published": "2026-12-09T09:18:17.313",
@@ -31767,274 +31871,6 @@
       ],
       "priority": "P3",
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-9676"
-    },
-    {
-      "id": "CVE-2024-9341",
-      "published": "2024-10-01T19:15:09.500",
-      "modified": "2026-11-26T21:17:05.080",
-      "description": "A flaw was found in Go. When FIPS mode is enabled on a system, container runtimes may incorrectly handle certain file paths due to improper validation in the containers/common Go library. This flaw allows an attacker to exploit symbolic links and trick the system into mounting sensitive host directories inside a container. This issue also allows attackers to access critical host files, bypassing the intended isolation between containers and the host system.",
-      "vendors": [
-        "Red Hat"
-      ],
-      "products": [
-        {
-          "vendor": "Red Hat",
-          "product": "openshift container platform",
-          "version": "4.12",
-          "cpe": "cpe:2.3:a:redhat:openshift_container_platform:4.12:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "openshift container platform",
-          "version": "4.13",
-          "cpe": "cpe:2.3:a:redhat:openshift_container_platform:4.13:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "openshift container platform",
-          "version": "4.14",
-          "cpe": "cpe:2.3:a:redhat:openshift_container_platform:4.14:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "openshift container platform",
-          "version": "4.15",
-          "cpe": "cpe:2.3:a:redhat:openshift_container_platform:4.15:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "openshift container platform",
-          "version": "4.16",
-          "cpe": "cpe:2.3:a:redhat:openshift_container_platform:4.16:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "openshift container platform",
-          "version": "4.17",
-          "cpe": "cpe:2.3:a:redhat:openshift_container_platform:4.17:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux",
-          "version": "8.0",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux:8.0:*:*:*:-:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux",
-          "version": "9.0",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux:9.0:*:*:*:*:*:*:*"
-        }
-      ],
-      "cpes": [
-        "cpe:2.3:a:containers:common:*:*:*:*:*:go:*:*",
-        "cpe:2.3:a:redhat:openshift_container_platform:4.12:*:*:*:*:*:*:*",
-        "cpe:2.3:a:redhat:openshift_container_platform:4.13:*:*:*:*:*:*:*",
-        "cpe:2.3:a:redhat:openshift_container_platform:4.14:*:*:*:*:*:*:*",
-        "cpe:2.3:a:redhat:openshift_container_platform:4.15:*:*:*:*:*:*:*",
-        "cpe:2.3:a:redhat:openshift_container_platform:4.16:*:*:*:*:*:*:*",
-        "cpe:2.3:a:redhat:openshift_container_platform:4.17:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux:8.0:*:*:*:-:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux:9.0:*:*:*:*:*:*:*"
-      ],
-      "cvss": {
-        "score": 5.4,
-        "severity": "MEDIUM",
-        "vector": "CVSS:3.1/AV:N/AC:H/PR:L/UI:R/S:U/C:H/I:L/A:N"
-      },
-      "kev": false,
-      "signals": [],
-      "priority": "P3",
-      "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-9341"
-    },
-    {
-      "id": "CVE-2023-3961",
-      "published": "2023-11-03T13:15:08.723",
-      "modified": "2026-11-26T21:17:03.490",
-      "description": "A path traversal vulnerability was identified in Samba when processing client pipe names connecting to Unix domain sockets within a private directory. Samba typically uses this mechanism to connect SMB clients to remote procedure call (RPC) services like SAMR LSA or SPOOLSS, which Samba initiates on demand. However, due to inadequate sanitization of incoming client pipe names, allowing a client to send a pipe name containing Unix directory traversal characters (../). This could result in SMB clients connecting as root to Unix domain sockets outside the private directory. If an attacker or client managed to send a pipe name resolving to an external service using an existing Unix domain socket, it could potentially lead to unauthorized access to the service and consequential adverse events, including compromise or service crashes.",
-      "vendors": [
-        "Red Hat"
-      ],
-      "products": [
-        {
-          "vendor": "Red Hat",
-          "product": "storage",
-          "version": "3.0",
-          "cpe": "cpe:2.3:a:redhat:storage:3.0:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux",
-          "version": "8.0",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux:8.0:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux eus",
-          "version": "9.0",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux_eus:9.0:*:*:*:*:*:*:*"
-        }
-      ],
-      "cpes": [
-        "cpe:2.3:a:samba:samba:*:*:*:*:*:*:*:*",
-        "cpe:2.3:a:redhat:storage:3.0:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux:8.0:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux_eus:9.0:*:*:*:*:*:*:*",
-        "cpe:2.3:o:fedoraproject:fedora:39:*:*:*:*:*:*:*"
-      ],
-      "cvss": {
-        "score": 9.1,
-        "severity": "CRITICAL",
-        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:H/A:H"
-      },
-      "kev": false,
-      "signals": [],
-      "priority": "P2",
-      "url": "https://nvd.nist.gov/vuln/detail/CVE-2023-3961"
-    },
-    {
-      "id": "CVE-2023-3773",
-      "published": "2023-07-25T16:15:11.733",
-      "modified": "2026-11-26T21:17:03.320",
-      "description": "A flaw was found in the Linux kernel’s IP framework for transforming packets (XFRM subsystem). This issue may allow a malicious user with CAP_NET_ADMIN privileges to cause a 4 byte out-of-bounds read of XFRMA_MTIMER_THRESH when parsing netlink attributes, leading to potential leakage of sensitive heap data to userspace.",
-      "vendors": [
-        "Red Hat"
-      ],
-      "products": [
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux",
-          "version": "8.0",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux:8.0:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux",
-          "version": "9.0",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux:9.0:*:*:*:*:*:*:*"
-        }
-      ],
-      "cpes": [
-        "cpe:2.3:o:redhat:enterprise_linux:8.0:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux:9.0:*:*:*:*:*:*:*",
-        "cpe:2.3:o:fedoraproject:fedora:-:*:*:*:*:*:*:*",
-        "cpe:2.3:o:linux:linux_kernel:-:*:*:*:*:*:*:*",
-        "cpe:2.3:o:debian:debian_linux:10.0:*:*:*:*:*:*:*",
-        "cpe:2.3:o:debian:debian_linux:12.0:*:*:*:*:*:*:*"
-      ],
-      "cvss": {
-        "score": 5.5,
-        "severity": "MEDIUM",
-        "vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:N/A:N"
-      },
-      "kev": false,
-      "signals": [],
-      "priority": "P3",
-      "url": "https://nvd.nist.gov/vuln/detail/CVE-2023-3773"
-    },
-    {
-      "id": "CVE-2023-3772",
-      "published": "2023-07-25T16:15:11.660",
-      "modified": "2026-11-26T21:17:03.100",
-      "description": "A flaw was found in the Linux kernel’s IP framework for transforming packets (XFRM subsystem). This issue may allow a malicious user with CAP_NET_ADMIN privileges to directly dereference a NULL pointer in xfrm_update_ae_params(), leading to a possible kernel crash and denial of service.",
-      "vendors": [
-        "Red Hat"
-      ],
-      "products": [
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux",
-          "version": "8.0",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux:8.0:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux",
-          "version": "9.0",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux:9.0:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux for real time",
-          "version": "8.0",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux_for_real_time:8.0:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux for real time for nfv",
-          "version": "8.0",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux_for_real_time_for_nfv:8.0:*:*:*:*:*:*:*"
-        }
-      ],
-      "cpes": [
-        "cpe:2.3:o:redhat:enterprise_linux:8.0:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux:9.0:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux_for_real_time:8.0:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux_for_real_time_for_nfv:8.0:*:*:*:*:*:*:*",
-        "cpe:2.3:o:fedoraproject:fedora:-:*:*:*:*:*:*:*",
-        "cpe:2.3:o:linux:linux_kernel:-:*:*:*:*:*:*:*",
-        "cpe:2.3:o:debian:debian_linux:10.0:*:*:*:*:*:*:*",
-        "cpe:2.3:o:debian:debian_linux:12.0:*:*:*:*:*:*:*"
-      ],
-      "cvss": {
-        "score": 5.5,
-        "severity": "MEDIUM",
-        "vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:N/I:N/A:H"
-      },
-      "kev": false,
-      "signals": [
-        "DOS"
-      ],
-      "priority": "P3",
-      "url": "https://nvd.nist.gov/vuln/detail/CVE-2023-3772"
-    },
-    {
-      "id": "CVE-2023-3567",
-      "published": "2023-07-24T16:15:12.990",
-      "modified": "2026-11-26T21:17:02.867",
-      "description": "A use-after-free flaw was found in vcs_read in drivers/tty/vt/vc_screen.c in vc_screen in the Linux Kernel. This issue may allow an attacker with local user access to cause a system crash or leak internal kernel information.",
-      "vendors": [
-        "Red Hat"
-      ],
-      "products": [
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux",
-          "version": "8.0",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux:8.0:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux",
-          "version": "9.0",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux:9.0:*:*:*:*:*:*:*"
-        }
-      ],
-      "cpes": [
-        "cpe:2.3:o:linux:linux_kernel:*:*:*:*:*:*:*:*",
-        "cpe:2.3:o:linux:linux_kernel:6.2.0:rc1:*:*:*:*:*:*",
-        "cpe:2.3:o:linux:linux_kernel:6.2.0:rc2:*:*:*:*:*:*",
-        "cpe:2.3:o:linux:linux_kernel:6.2.0:rc3:*:*:*:*:*:*",
-        "cpe:2.3:o:linux:linux_kernel:6.2.0:rc4:*:*:*:*:*:*",
-        "cpe:2.3:o:linux:linux_kernel:6.2.0:rc5:*:*:*:*:*:*",
-        "cpe:2.3:o:linux:linux_kernel:6.2.0:rc6:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux:8.0:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux:9.0:*:*:*:*:*:*:*",
-        "cpe:2.3:o:canonical:ubuntu_linux:14.04:*:*:*:esm:*:*:*",
-        "cpe:2.3:o:canonical:ubuntu_linux:16.04:*:*:*:esm:*:*:*",
-        "cpe:2.3:o:canonical:ubuntu_linux:18.04:*:*:*:lts:*:*:*",
-        "cpe:2.3:o:canonical:ubuntu_linux:20.04:*:*:*:lts:*:*:*",
-        "cpe:2.3:o:canonical:ubuntu_linux:22.04:*:*:*:lts:*:*:*"
-      ],
-      "cvss": {
-        "score": 7.1,
-        "severity": "HIGH",
-        "vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:N/A:H"
-      },
-      "kev": false,
-      "signals": [],
-      "priority": "P2",
-      "url": "https://nvd.nist.gov/vuln/detail/CVE-2023-3567"
     }
   ],
   "kev": [
@@ -33676,6 +33512,7 @@
     "CVE-2026-136716",
     "CVE-2026-136858",
     "CVE-2026-139934",
+    "CVE-2026-140097",
     "CVE-2026-142748",
     "CVE-2026-144435",
     "CVE-2026-145693",
@@ -33866,11 +33703,11 @@
   ],
   "statistics": {
     "total_relevant_cves": 1000,
-    "critical": 60,
+    "critical": 61,
     "high": 536,
-    "medium": 365,
+    "medium": 364,
     "kev": 2,
     "p1": 43,
-    "p2": 554
+    "p2": 555
   }
 }
