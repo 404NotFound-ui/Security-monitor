@@ -1,6 +1,481 @@
 {
-  "updated": "2026-12-13T23:52:33.571566+00:00",
+  "updated": "2026-12-14T12:58:18.065241+00:00",
   "cves": [
+    {
+      "id": "CVE-2026-147418",
+      "published": "2026-12-10T07:18:06.517",
+      "modified": "2026-12-14T12:17:44.820",
+      "description": "Netty's HTTP/2 codec contains an unbounded queue of unacknowledged SETTINGS frames. When an application disables automatic SETTINGS acknowledgment with `autoAckSettingsFrame(false)` on `Http2FrameCodecBuilder`, `Http2MultiplexCodecBuilder` or `Http2ConnectionHandlerBuilder`, `DefaultHttp2ConnectionEncoder` buffers every received SETTINGS frame until the application calls `writeSettingsAck`. SETTINGS frames are not subject to flow control, so a remote peer can send an arbitrary number of them and exhaust the JVM heap.  The impact is denial of service through memory exhaustion. A remote peer can drive a server or client to `OutOfMemoryError` over a single connection, which can terminate the process or stall all event-loop threads serving the application. No authentication is required beyond establishing an HTTP/2 connection.  Only users of `netty-codec-http2` who explicitly set `autoAckSettingsFrame(false)` are affected. This is a non-default setting, used mostly by proxies and gateways that inspect peer settings before acknowledging. Exposure also depends on the application being slow to call `writeSettingsAck`, or failing to call it on some code path. Applications using the default automatic acknowledgment are not affected.  ---",
+      "vendors": [
+        "Microsoft"
+      ],
+      "products": [],
+      "cpes": [],
+      "cvss": {
+        "score": 5.3,
+        "severity": "MEDIUM",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:L"
+      },
+      "kev": false,
+      "signals": [
+        "DOS"
+      ],
+      "priority": "P3",
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-147418"
+    },
+    {
+      "id": "CVE-2026-141963",
+      "published": "2026-12-14T12:17:44.257",
+      "modified": "2026-12-14T12:17:44.257",
+      "description": "Joomla Extension - joomlacontenteditor.net - File actions not confined to the profile's directories in Joomla Content Editor (JCE) 2.9.90-2.9.99.16, 3.0.0-3.0.7 - The JCE filesystem used by the File Browser, Image Manager and other plugins did not check that requested paths are inside the directories set in the user's JCE profile, allowing an authenticated user with filesystem access to rename, delete, overwrite and upload files of the allowed types anywhere under the site root.",
+      "vendors": [
+        "Microsoft"
+      ],
+      "products": [],
+      "cpes": [],
+      "cvss": {
+        "score": 7.0,
+        "severity": "HIGH",
+        "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:H/UI:N/VC:N/VI:H/VA:L/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X"
+      },
+      "kev": false,
+      "signals": [],
+      "priority": "P2",
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-141963"
+    },
+    {
+      "id": "CVE-2026-110511",
+      "published": "2026-12-14T12:17:43.140",
+      "modified": "2026-12-14T12:17:43.243",
+      "description": "Cross-site request forgery (CSRF) in the stop, delete and acknowledge actions for background jobs in Checkmk <2.5.0p16, <2.4.0p38, <2.3.0p51 and 2.2.0 (EOL) allows an unauthenticated attacker to stop, delete or acknowledge background jobs, such as service discovery or activate changes, on behalf of an authenticated user who visits a malicious link.",
+      "vendors": [
+        "Microsoft"
+      ],
+      "products": [],
+      "cpes": [],
+      "cvss": {
+        "score": 2.3,
+        "severity": "LOW",
+        "vector": "CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:P/VC:N/VI:L/VA:L/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X"
+      },
+      "kev": false,
+      "signals": [],
+      "priority": "P4",
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-110511"
+    },
+    {
+      "id": "CVE-2026-101124",
+      "published": "2026-12-14T12:17:41.887",
+      "modified": "2026-12-14T12:17:42.753",
+      "description": "A flaw was found in StackRox (Red Hat Advanced Cluster Security). The Central Clusters and Collection gRPC services authorize any valid sensor service certificate for sensitive methods, including cluster update and deletion, without binding the request to the cluster identity in the certificate. A remote attacker who obtains a sensor certificate or init bundle from one secured cluster can enumerate, modify, or delete other clusters managed by the same Central instance, and can change collections used for policy and vulnerability report scoping.",
+      "vendors": [
+        "Red Hat"
+      ],
+      "products": [],
+      "cpes": [],
+      "cvss": {
+        "score": 7.8,
+        "severity": "HIGH",
+        "vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H"
+      },
+      "kev": false,
+      "signals": [
+        "REMOTE"
+      ],
+      "priority": "P2",
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-101124"
+    },
+    {
+      "id": "CVE-2026-147927",
+      "published": "2026-12-09T07:23:01.957",
+      "modified": "2026-12-14T11:41:37.717",
+      "description": "Buffer overflow in CrashReporting in Google Chrome on on Windows prior to 159.0.8154.58 allowed a remote attacker who had compromised the renderer process to potentially execute arbitrary code outside the sandbox via a crafted HTML page. (Chromium security severity: High)",
+      "vendors": [
+        "Microsoft"
+      ],
+      "products": [
+        {
+          "vendor": "Microsoft",
+          "product": "windows",
+          "version": "-",
+          "cpe": "cpe:2.3:o:microsoft:windows:-:*:*:*:*:*:*:*"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:a:google:chrome:*:*:*:*:*:*:*:*",
+        "cpe:2.3:o:microsoft:windows:-:*:*:*:*:*:*:*"
+      ],
+      "cvss": {
+        "score": 8.3,
+        "severity": "HIGH",
+        "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:C/C:H/I:H/A:H"
+      },
+      "kev": false,
+      "signals": [
+        "REMOTE"
+      ],
+      "priority": "P2",
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-147927"
+    },
+    {
+      "id": "CVE-2026-147929",
+      "published": "2026-12-09T07:23:02.337",
+      "modified": "2026-12-14T11:41:28.450",
+      "description": "Improper neutralization of special elements in output used by a downstream component in Printing in Google Chrome on on Windows prior to 159.0.8154.58 allowed a remote attacker leveraging social engineering to potentially execute arbitrary code outside the sandbox via a crafted HTML page. (Chromium security severity: Low)",
+      "vendors": [
+        "Microsoft"
+      ],
+      "products": [
+        {
+          "vendor": "Microsoft",
+          "product": "windows",
+          "version": "-",
+          "cpe": "cpe:2.3:o:microsoft:windows:-:*:*:*:*:*:*:*"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:a:google:chrome:*:*:*:*:*:*:*:*",
+        "cpe:2.3:o:microsoft:windows:-:*:*:*:*:*:*:*"
+      ],
+      "cvss": {
+        "score": 9.6,
+        "severity": "CRITICAL",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:H/I:H/A:H"
+      },
+      "kev": false,
+      "signals": [
+        "REMOTE"
+      ],
+      "priority": "P1",
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-147929"
+    },
+    {
+      "id": "CVE-2026-147938",
+      "published": "2026-12-09T07:23:03.880",
+      "modified": "2026-12-14T11:41:08.333",
+      "description": "Memory corruption in Media in Google Chrome on on Windows prior to 159.0.8154.58 allowed a remote attacker to execute arbitrary code outside the sandbox via a crafted HTML page. (Chromium security severity: High)",
+      "vendors": [
+        "Microsoft"
+      ],
+      "products": [
+        {
+          "vendor": "Microsoft",
+          "product": "windows",
+          "version": "-",
+          "cpe": "cpe:2.3:o:microsoft:windows:-:*:*:*:*:*:*:*"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:a:google:chrome:*:*:*:*:*:*:*:*",
+        "cpe:2.3:o:microsoft:windows:-:*:*:*:*:*:*:*"
+      ],
+      "cvss": {
+        "score": 9.6,
+        "severity": "CRITICAL",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:H/I:H/A:H"
+      },
+      "kev": false,
+      "signals": [
+        "REMOTE"
+      ],
+      "priority": "P1",
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-147938"
+    },
+    {
+      "id": "CVE-2026-147998",
+      "published": "2026-12-09T07:23:14.017",
+      "modified": "2026-12-14T11:40:41.983",
+      "description": "Use after free in Mobile in Google Chrome on on iOS prior to 159.0.8154.58 allowed a remote attacker to potentially execute arbitrary code outside the sandbox via a crafted HTML page. (Chromium security severity: High)",
+      "vendors": [
+        "Apple"
+      ],
+      "products": [
+        {
+          "vendor": "Apple",
+          "product": "iphone os",
+          "version": "-",
+          "cpe": "cpe:2.3:o:apple:iphone_os:-:*:*:*:*:*:*:*"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:a:google:chrome:*:*:*:*:*:*:*:*",
+        "cpe:2.3:o:apple:iphone_os:-:*:*:*:*:*:*:*"
+      ],
+      "cvss": {
+        "score": 9.6,
+        "severity": "CRITICAL",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:H/I:H/A:H"
+      },
+      "kev": false,
+      "signals": [
+        "REMOTE"
+      ],
+      "priority": "P1",
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-147998"
+    },
+    {
+      "id": "CVE-2026-89805",
+      "published": "2026-09-16T11:16:45.470",
+      "modified": "2026-12-14T11:19:50.483",
+      "description": "In the Linux kernel, the following vulnerability has been resolved:\n\ndrm/pagemap: Fix folio allocation fallback and use-after-put\n\ndrm_pagemap_migrate_populate_ram_pfn() had two issues when populating\nRAM PFNs with higher-order folios:\n\n1. The higher-order vma_alloc_folio()/folio_alloc() calls did not pass\n   __GFP_NOWARN, so a THP allocation failure under memory pressure\n   would spam the kernel log, and there was no fallback path despite a\n   TODO comment stating one was needed. Add __GFP_NOWARN to the\n   higher-order allocation and, on failure, fall back to order-0\n   allocations for the entire range originally covered by the failed\n   higher-order allocation, leaving MIGRATE_PFN_COMPOUND unset for\n   those PFNs.\n\n2. In the free_pages error path, order was computed via\n   folio_order(page_folio(page)) *after* put_page(page) had already\n   dropped the reference, resulting in a use-after-free/put when that\n   was the last reference on the page. Compute order before releasing\n   the page.\n\nIntroducing the fallback in 1. also requires the source page array\nhanded to ->copy_to_ram() to be built differently. Both callers only\npopulated the entry at the head of each source folio, relying on the\ncopy callback to derive the rest of the folio from the order recorded\nin the matching drm_pagemap_addr. Once the destination has been demoted\nto order-0 folios the drm_pagemap_addr entries are per-page, so a source\npage is needed for every one of them; leaving them NULL makes the copy\ncallback stop after the first page and the remainder of the range is\nnever copied.\n\nThe source folio is only split later, by migrate_vma_pages() /\nmigrate_device_pages(), so its order cannot be used to detect the\ndemotion - test the destination for MIGRATE_PFN_COMPOUND instead. Factor\nthe array population out into drm_pagemap_migrate_populate_src_pages()\nand use it from both drm_pagemap_evict_to_ram() and\n__drm_pagemap_migrate_to_ram().",
+      "vendors": [
+        "Apple"
+      ],
+      "products": [],
+      "cpes": [],
+      "cvss": {
+        "score": 7.8,
+        "severity": "HIGH",
+        "vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H"
+      },
+      "kev": false,
+      "signals": [],
+      "priority": "P2",
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-89805"
+    },
+    {
+      "id": "CVE-2026-74702",
+      "published": "2026-08-22T16:16:44.873",
+      "modified": "2026-12-14T11:19:43.340",
+      "description": "In the Linux kernel, the following vulnerability has been resolved:\n\nvhost-scsi: reject feature changes after endpoint\n\nvhost_scsi_setup_vq_cmds() runs from VHOST_SCSI_SET_ENDPOINT and allocates\neach command's protection scatterlist array (prot_sgl) according to the\nacknowledged VIRTIO_SCSI_F_T10_PI bit.  The command pools are not rebuilt\nwhen VHOST_SET_FEATURES changes that bit later.\n\nAlthough virtio feature bits must not change after feature negotiation,\nvhost_scsi_set_features() currently accepts such a request after the\nendpoint is active and updates acked_features.  Enabling T10-PI after\nendpoint setup therefore leaves prot_sgl NULL while the I/O path follows\nthe new feature bit.\n\nFor a 129-page protection payload, vhost_scsi_mapal() passes the missing\nfirst chunk to sg_alloc_table_chained():\n\n  sg_alloc_table_chained(table, 129, first_chunk=NULL,\n                         nents_first_chunk=inline_sg_cnt)\n\nsg_pool_index() then hits:\n\n  BUG_ON(nents > SG_CHUNK_SIZE);   /* 129 > 128 */\n\nThe kernel reported the following call trace and register state:\n\n  Call Trace:\n   <TASK>\n   ? __sg_alloc_table+0x1d8/0x250\n   ? __pfx_vhost_run_work_list+0x10/0x10 [vhost]\n   sg_alloc_table_chained+0x59/0xf0\n   ? __pfx_sg_pool_alloc+0x10/0x10\n   ? vhost_scsi_calc_sgls.constprop.0+0x43/0x60 [vhost_scsi]\n   vhost_scsi_handle_vq+0xf02/0x1700 [vhost_scsi]\n   ? __pfx_vhost_scsi_handle_vq+0x10/0x10 [vhost_scsi]\n   vhost_scsi_handle_kick+0x37/0x50 [vhost_scsi]\n   vhost_run_work_list+0x8e/0xd0 [vhost]\n   vhost_task_fn+0xe1/0x210\n   ret_from_fork+0x348/0x540\n   </TASK>\n\n  RIP: 0010:0x4\n  CR2 = 0x4\n  RSP: 0018:ffffc90000dbf940 EFLAGS: 00010202\n  RAX: ffffffff82396810 RBX: ffff88811dc28b80 RCX: 0000000000000000\n  RDX: 0000000000000000 RSI: 0000000000000820 RDI: 0000000000000081\n\nVHOST_F_LOG_ALL is a vhost-specific runtime feature and remains the only\nexception.\n\nReject changes to any feature other than VHOST_F_LOG_ALL while the\nendpoint is active.  This preserves the existing runtime log toggle while\npreventing feature-dependent command resources and data-path state from\nbecoming inconsistent.  Userspace must clear the endpoint before changing\nany other negotiated feature and set the endpoint up again afterward.",
+      "vendors": [
+        "Microsoft"
+      ],
+      "products": [],
+      "cpes": [],
+      "cvss": {
+        "score": 8.8,
+        "severity": "HIGH",
+        "vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:C/C:H/I:H/A:H"
+      },
+      "kev": false,
+      "signals": [],
+      "priority": "P2",
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-74702"
+    },
+    {
+      "id": "CVE-2026-143716",
+      "published": "2026-12-07T02:18:44.190",
+      "modified": "2026-12-14T11:19:30.237",
+      "description": "In the Linux kernel, the following vulnerability has been resolved:\n\nx86/efi: Disregard the INITRD and MEMATTR config tables after kexec\n\nWhen the EFI stub loads the initrd itself, it describes its location and\nsize to the core kernel via a LINUX_EFI_INITRD_MEDIA_GUID configuration\ntable, which is allocated from EFI loader data, just like the initrd.\nOn x86, the stub passes the same information via boot_params as well,\nwhich takes precedence, but the core kernel will fall back to the INITRD\nconfig table if boot_params does not describe an initrd.\n\nThe EFI configuration table array is passed on to kexec'd kernels as-is,\nand so a kexec'd kernel that is booted without an initrd will pick up\nthe INITRD config table that was installed during the original boot, and\nuse the initrd it describes, which no longer exists at that point.\n\nCommit 6e62d1c6f2c7 (\"efi: Wipe INITRD config table from memory after\nconsumption\") mitigated this by wiping the base and size fields of the\ntable once it has been consumed. However, the memory holding the table\nis released to the page allocator as well, and so it may have been\nreused by the time the kexec occurs, in which case the kexec'd kernel\nwill interpret whatever happens to be stored there as the base and size\nof the initrd, e.g.,\n\n  [    0.000000] efi: ... INITRD=0x7c41cc18 ...\n  [    0.000000] RAMDISK: [mem 0x9090909090909090-0xd1e7d1e68aaeafff]\n  [    0.000000] Kernel panic - not syncing: Cannot find place for new RAMDISK of size 4708303772963442675\n\nCrash kernels will find the stale table as well, and wipe it again, i.e.,\nwrite to the memory of the crashed kernel that they are supposed to\ncapture.\n\nBoth kexec_file_load() and kexec-tools pass a SETUP_EFI setup_data entry\nto the next kernel when EFI is enabled, which the x86 EFI code already\nrelies on to detect that it was booted via kexec. Such kernels are\nentered directly, bypassing the EFI stub, and so any INITRD config table\nthey encounter is necessarily stale. So wire up\nefi_config_table_is_usable() for x86, and use it to disregard the INITRD\nconfig table when a SETUP_EFI setup_data entry is present.\n\nWhile at it, use the same mechanism to disregard the Memory Attributes\ntable after kexec, which is currently achieved by overwriting its address\nin the firmware's config table array with EFI_INVALID_TABLE_ADDR in\nefi_reuse_config(). This only happens on 64-bit firmware, and only if\nthe SETUP_EFI entry carries the address of an SMBIOS table, which\nkexec-tools does not provide on systems that only expose an SMBIOS3\nentry point. In that case, the kexec'd kernel will parse the table, which\nmay be stale as well, given that EDK2 based firmware allocates it from\nEFI boot services data, which is released to the page allocator after\nboot too, e.g.,\n\n  [    0.000000] efi: memattr: Unexpected EFI Memory Attributes table version -1958647317",
+      "vendors": [
+        "Apple"
+      ],
+      "products": [],
+      "cpes": [],
+      "cvss": {
+        "score": null,
+        "severity": "UNKNOWN",
+        "vector": null
+      },
+      "kev": false,
+      "signals": [],
+      "priority": "P4",
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143716"
+    },
+    {
+      "id": "CVE-2026-143567",
+      "published": "2026-12-07T02:18:27.097",
+      "modified": "2026-12-14T11:19:23.173",
+      "description": "In the Linux kernel, the following vulnerability has been resolved:\n\nmm/khugepaged: don't map folios that are not uptodate in MADV_COLLAPSE\n\nmadvise(MADV_COLLAPSE) can map PMD-sized pagecache folios that are not\nuptodate. For example, shmem fallocate() can put such folios into the\npage cache.\n\ncollapse_file() already refuses to proceed with folios that are not\nuptodate. Let's just do the same in try_collapse_pte_mapped_thp() and skip\nsuch folios, leaving handling to the page faults.\n\nNote that collapse_file() effectively clears shmem folios through\nshmem_get_folio(); let's keep this fix simple and simply let the page\nfault path deal with that.",
+      "vendors": [
+        "Apple"
+      ],
+      "products": [],
+      "cpes": [],
+      "cvss": {
+        "score": null,
+        "severity": "UNKNOWN",
+        "vector": null
+      },
+      "kev": false,
+      "signals": [],
+      "priority": "P4",
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143567"
+    },
+    {
+      "id": "CVE-2026-143566",
+      "published": "2026-12-07T02:18:26.953",
+      "modified": "2026-12-14T11:19:23.050",
+      "description": "In the Linux kernel, the following vulnerability has been resolved:\n\nmm/memfd: handle GUP pins more reliably when write-sealing\n\nmemfd_wait_for_pins() detects GUP references by comparing a folio's\nactual refcount with its expected refcount. As spelled out by\nfolio_expected_ref_count(), obtaining the expected refcount when there\ncan be concurrent folio (un)mapping is racy.\n\nSo it is possible that a changing folio mapcount can race with our\ncheck for GUP references, and F_SEAL_WRITE might succeed even if there\nare some, allowing file contents to be modified after sealing.\n\nFor folios with a reliable pincount, detect FOLL_PIN references using\nfolio_maybe_dma_pinned() before falling back to the refcount comparison.\nFor small folios without that, the 1024 pinning BIAS makes it very hard\n(although not impossible) to misguide the refcount comparison.\n\nThis improves FOLL_PIN detection for folios with a pincount. Handling\nFOLL_GET and small folios requires a more fundamental change.\n\nFortunately, most interfaces that allow for GUP'ing such pages use\nFOLL_PIN, in particular interfaces using FOLL_LONGTERM. However, we\nstill have some FOLL_GET leftovers ...",
+      "vendors": [
+        "Apple"
+      ],
+      "products": [],
+      "cpes": [],
+      "cvss": {
+        "score": null,
+        "severity": "UNKNOWN",
+        "vector": null
+      },
+      "kev": false,
+      "signals": [],
+      "priority": "P4",
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143566"
+    },
+    {
+      "id": "CVE-2026-143556",
+      "published": "2026-12-07T02:18:25.840",
+      "modified": "2026-12-14T11:19:22.747",
+      "description": "In the Linux kernel, the following vulnerability has been resolved:\n\nmm/mmu_gather: flush pending references early before the folio limit\n\nWhen a task zaps mappings (e.g., MADV_DONTNEED), it can drop the PT lock\nand defer dropping the folio references. In the meantime, page faults\ncan refault pagecache folios, creating more references for the same\nfolios. These deferred references can build up over multiple VMAs.\n\nLet's just request a flush after enqueueing folios whose refcount reached\na certain threshold. Start flushing well before new references are refused,\nregardless of the caller's privileges.\n\nWhen returning \"true\" from __tlb_remove_folio_pages_size(), PTE zapping\nwill flush the TLB before dropping the PT lock, but drop the references\nafterwards. Refaults can still race with that, but flushing early reduces\nthe risk of letting others hit the limit.\n\nThis is a temporary measure until we have something better.",
+      "vendors": [
+        "Apple"
+      ],
+      "products": [],
+      "cpes": [],
+      "cvss": {
+        "score": 7.8,
+        "severity": "HIGH",
+        "vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H"
+      },
+      "kev": false,
+      "signals": [],
+      "priority": "P2",
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143556"
+    },
+    {
+      "id": "CVE-2026-143536",
+      "published": "2026-12-07T02:18:23.407",
+      "modified": "2026-12-14T11:19:22.203",
+      "description": "In the Linux kernel, the following vulnerability has been resolved:\n\nocfs2: fix kernel BUG in ocfs2_page_mkwrite() when write_end fails\n\nsyzbot reported a kernel BUG in the ocfs2 write fault path:\n\n  (syz.0.17,5578,0):ocfs2_write_end_nolock:1945 ERROR: status = -30\n  kernel BUG at fs/ocfs2/mmap.c:106!\n  Call Trace:\n   do_page_mkwrite+0x147/0x310 mm/memory.c:3879\n   do_shared_fault mm/memory.c:6145 [inline]\n   handle_mm_fault+0x1a53/0x3750 mm/memory.c:6943\n\n__ocfs2_page_mkwrite() calls ocfs2_write_begin_nolock() and then\nocfs2_write_end_nolock(), and uses BUG_ON() to assert that the latter\nreturns the full length.  But ocfs2_write_end_nolock() can fail: since\ncommit 7f27ec978b0e (\"ocfs2: call ocfs2_journal_access_di() before\nocfs2_journal_dirty() in ocfs2_write_end_nolock()\") it gets journal\naccess to the inode buffer again, because the handle may have been\nrestarted since ocfs2_write_begin_nolock().  That fails with -EROFS or\n-EIO once the journal has been aborted or jbd2 has seen write errors\non the device.  The syzbot reproducer gets there by shrinking the\nbacking loop device to zero with LOOP_SET_STATUS while writing to a\nshared file mapping.\n\nHandle the failure instead of crashing.  ocfs2_write_end_nolock()\nleaves the mmap folio locked, because ocfs2_unlock_folios() skips it\nwhen w_target_locked is set so that it can be returned with\nVM_FAULT_LOCKED, and do_page_mkwrite() does not unlock it either when\n->page_mkwrite() returns an error.  So unlock it and fail the fault;\nthe faulting task gets SIGBUS, like for the other errors in this\nfunction.\n\nFor an mmap write ocfs2_write_end_nolock() returns either len or a\nnegative errno: inline data has already been converted to extents by\nocfs2_write_begin_nolock(), and copied is equal to len.\n\nThe BUG matters for local mounts, where the filesystem is expected to\ngo read-only and keep running after a journal abort.  On clustered\nmounts ocfs2_abort() panics the node anyway as soon as it notices the\naborted journal.\n\n\n fs/ocfs2/mmap.c |   12 +++++++++++-\n 1 file changed, 11 insertions(+), 1 deletion(-)",
+      "vendors": [
+        "Apple"
+      ],
+      "products": [],
+      "cpes": [],
+      "cvss": {
+        "score": null,
+        "severity": "UNKNOWN",
+        "vector": null
+      },
+      "kev": false,
+      "signals": [],
+      "priority": "P4",
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143536"
+    },
+    {
+      "id": "CVE-2026-143506",
+      "published": "2026-12-07T02:18:19.010",
+      "modified": "2026-12-14T11:19:21.257",
+      "description": "In the Linux kernel, the following vulnerability has been resolved:\n\nsmb: client: do not let the server grow a write subrequest\n\nsmb2_writev_callback() takes the byte count from the SMB2 WRITE\nresponse, masks it with 0xFFFF if it is larger than the request (for\nold OS/2 servers), and then copies it into wdata->subreq.len.  A server\ncan return a count that is still larger than the request after the\nmask, for example 0x8002 for a 5-byte write or 0xFFFF for a 4 KiB\nwrite, and the subrequest then covers data that was never sent.\n\nnetfs uses the subrequest length to decide how far the write collector\nmay advance.  With a grown subrequest the collector moves collected_to\npast the data that was issued: netfs_writeback_unlock_folios() walks\nfolio_queue slots that were never filled, and\nrolling_buffer_delete_spent() frees folio_queue segments that later\nin-flight subrequests still use.  This is a use-after-free that a\nmalicious or broken server triggers from an ordinary write:\n\n  BUG: KASAN: slab-use-after-free in netfs_limit_iter+0xed4/0x1040\n  Read of size 1 at addr ff11000010561511 by task kworker/u8:4/63\n  Workqueue: events_unbound netfs_write_collection_worker\n   netfs_limit_iter+0xed4/0x1040\n   netfs_retry_writes+0x1410/0x1e90\n   netfs_write_collection+0x2647/0x3880\n   netfs_write_collection_worker+0x1cd/0x3e0\n  Allocated by task 141:\n   netfs_folioq_alloc+0x39a/0x470\n   rolling_buffer_init+0x29/0xc0\n   netfs_create_write_req+0x12f/0x840\n  Freed by task 42:\n   rolling_buffer_delete_spent+0xb1/0x220\n   netfs_write_collection+0x1f62/0x3880\n\nNever change the subrequest length from the response.  If the count is\nstill larger than the request after the mask, fail the write with -EIO\nand record it with a new write_overlarge trace point, like the read\npath does with read_overlarge.  A short count still returns -ENOSPC as\nbefore.\n\nThe folio_queue form of the use-after-free exists since\ncommit cd0277ed0c18 (\"netfs: Use new folio_queue data type and\niterator instead of xarray iter\").",
+      "vendors": [
+        "Apple"
+      ],
+      "products": [],
+      "cpes": [],
+      "cvss": {
+        "score": 8.8,
+        "severity": "HIGH",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H"
+      },
+      "kev": false,
+      "signals": [],
+      "priority": "P2",
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143506"
+    },
+    {
+      "id": "CVE-2026-143312",
+      "published": "2026-12-03T10:18:17.757",
+      "modified": "2026-12-14T11:19:15.937",
+      "description": "In the Linux kernel, the following vulnerability has been resolved:\n\nBluetooth: SMP: Protect link keys during LTK derivation\n\nsc_generate_ltk() reads the type and value of the peer link key after\nhci_find_link_key() has returned. The finder ends its RCU read-side\nsection before returning the borrowed entry, and the SMP receive path\ndoes not hold hdev->lock: l2cap_recv_acldata() releases it before the\nPDU is dispatched. The L2CAP connection and channel locks held by SMP\ndo not serialize with management link-key removal.\n\nWhen BR/EDR Secure Connections pairing derives an LTK from the stored\nlink key, MGMT_OP_LOAD_LINK_KEYS can free that key mid-derivation:\n\n  HCI RX worker (SMP)              Management / RCU reclamation\n  sc_generate_ltk()\n    key = hci_find_link_key()\n                                   load_link_keys()\n                                     hci_dev_lock(hdev)\n                                     hci_link_keys_clear(hdev)\n                                       list_del_rcu(), kfree_rcu()\n                                     hci_dev_unlock(hdev)\n                                   grace period ends, key is freed\n    read key->type\n    smp_h6() or smp_h7() reads key->val\n\nHold an RCU read-side section from the lookup until the type and value\nhave been consumed. smp_h6() and smp_h7() only run the synchronous\nAES-CMAC library code, which neither sleeps nor allocates. Release the\nsection before sc_add_ltk(), which allocates with GFP_KERNEL.\n\nKASAN reported this on a test kernel whose scheduling hook paused the\nreceive worker after the lookup; the hook frames appear in the trace.\n\nKASAN report as below:\n\n    ==================================================================\n    BUG: KASAN: slab-use-after-free in smp_distribute_keys+0x2983/0x2b70\n    Read of size 1 at addr ffff88810618e9a6 by task kworker/u17:0/500\n\n    CPU: 0 UID: 0 PID: 500 Comm: kworker/u17:0 Not tainted 7.2.0-rc6-pmb-bt-functional-v1+ #1 PREEMPT(lazy)\n    Hardware name: QEMU Ubuntu 24.04 PC v2 (i440FX + PIIX, arch_caps fix, 1996), BIOS 1.16.3-debian-1.16.3-2 04/01/2014\n    Workqueue: hci1 hci_rx_work\n    Call Trace:\n     <TASK>\n     dump_stack_lvl+0x93/0xd0\n     print_report+0xce/0x630\n     ? smp_distribute_keys+0x2983/0x2b70\n     ? srso_alias_return_thunk+0x5/0xfbef5\n     ? __virt_addr_valid+0x20d/0x410\n     ? smp_distribute_keys+0x2983/0x2b70\n     kasan_report+0xe0/0x110\n     ? smp_distribute_keys+0x2983/0x2b70\n     smp_distribute_keys+0x2983/0x2b70\n     ? __pfx_smp_distribute_keys+0x10/0x10\n     ? srso_alias_return_thunk+0x5/0xfbef5\n     ? pmbd_gate_maybe+0x47/0x60\n     ? srso_alias_return_thunk+0x5/0xfbef5\n     ? pmbd_probe_hit_cookie+0xe7/0x1c0\n     ? srso_alias_return_thunk+0x5/0xfbef5\n     ? pmbd_probe_hit_cookie+0xee/0x1c0\n     ? __pfx_pmbd_probe_hit_cookie+0x10/0x10\n     ? srso_alias_return_thunk+0x5/0xfbef5\n     ? __asan_memset+0x23/0x50\n     ? smp_recv_cb+0x12e2/0x8f30\n     ? srso_alias_return_thunk+0x5/0xfbef5\n     smp_recv_cb+0x12e2/0x8f30\n     ? __pfx_smp_recv_cb+0x10/0x10\n     ? __pfx___might_resched+0x10/0x10\n     ? __pfx_sched_balance_find_src_group+0x10/0x10\n     ? srso_alias_return_thunk+0x5/0xfbef5\n     ? __mutex_lock+0x182c/0x2590\n     ? l2cap_recv_frame+0x9ef/0x8830\n     ? __pfx___mutex_lock+0x10/0x10\n     ? __lock_acquire+0x466/0x2260\n     ? __pfx_l2cap_chan_hold_unless_zero+0x10/0x10\n     ? srso_alias_return_thunk+0x5/0xfbef5\n     ? l2cap_recv_frame+0x13cc/0x8830\n     ? __pfx_smp_recv_cb+0x10/0x10\n     l2cap_recv_frame+0x13cc/0x8830\n     ? srso_alias_return_thunk+0x5/0xfbef5\n     ? __mutex_lock+0x182c/0x2590\n     ? __pfx_l2cap_recv_frame+0x10/0x10\n     ? srso_alias_return_thunk+0x5/0xfbef5\n     ? find_held_lock+0x2b/0x80\n     ? l2cap_recv_acldata+0x1eb/0x10e0\n     ? __pfx___mutex_lock+0x10/0x10\n     ? srso_alias_return_thunk+0x5/0xfbef5\n     ? __mutex_unlock_slowpath+0x147/0x920\n     ? __pfx_l2cap_conn_hold_unless_zero+0x10/0x10\n     ? __pfx_hci_conn_enter_active_mode+0x10/0x10\n     ? l2cap_recv_acldata+0x13d/\n---truncated---",
+      "vendors": [
+        "Apple"
+      ],
+      "products": [],
+      "cpes": [],
+      "cvss": {
+        "score": null,
+        "severity": "UNKNOWN",
+        "vector": null
+      },
+      "kev": false,
+      "signals": [],
+      "priority": "P4",
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143312"
+    },
+    {
+      "id": "CVE-2026-143311",
+      "published": "2026-12-03T10:18:17.603",
+      "modified": "2026-12-14T11:19:15.793",
+      "description": "In the Linux kernel, the following vulnerability has been resolved:\n\nBluetooth: SMP: Protect LTK encryption with RCU\n\nsmp_ltk_encrypt() checks the security level of the LTK returned by\nhci_find_ltk() and then starts encryption with its EDIV, Rand, value\nand key size. The finder ends its RCU read-side section before\nreturning the borrowed entry, and neither caller holds hdev->lock: the\nSMP Security Request handler runs from the receive path, and\nsetsockopt(BT_SECURITY) reaches smp_conn_security() with only the\nsocket and channel locks held.\n\nMGMT_OP_LOAD_LONG_TERM_KEYS can therefore free the LTK in between:\n\n  Socket security request          Management / RCU reclamation\n  smp_ltk_encrypt()\n    key = hci_find_ltk()\n                                   load_long_term_keys()\n                                     hci_dev_lock(hdev)\n                                     hci_smp_ltks_clear(hdev)\n                                       list_del_rcu(), kfree_rcu()\n                                     hci_dev_unlock(hdev)\n                                   grace period ends, key is freed\n    smp_ltk_sec_level(key)\n    hci_le_start_enc(hcon, key->ediv, key->rand, key->val, ...)\n\nKeep an RCU read-side section across the lookup and every use of the\nkey. hci_le_start_enc() copies the key into the command and queues it\nwith a GFP_ATOMIC allocation, so the whole sequence can stay inside the\nsection.\n\nKFENCE reported this on a test kernel where the socket thread was\npaused after the lookup until the RCU callback had freed the key.\n\nKFENCE report as below:\n\n    ==================================================================\n    BUG: KFENCE: use-after-free read in smp_ltk_encrypt.isra.0+0xf3/0x370\n\n    Use-after-free read at 0x00000000c45332eb (in kfence-#128):\n     smp_ltk_encrypt.isra.0+0xf3/0x370\n     smp_conn_security+0x489/0x9d0\n     l2cap_sock_setsockopt+0x1bbe/0x2300\n     do_sock_setsockopt+0x1fb/0x430\n     __sys_setsockopt+0x106/0x180\n     __x64_sys_setsockopt+0xc2/0x160\n     do_syscall_64+0x115/0x6a0\n     entry_SYSCALL_64_after_hwframe+0x77/0x7f\n\n    kfence-#128: 0x00000000d45af9b0-0x0000000053c1365e, size=72, cache=kmalloc-96\n\n    allocated by task 533 on cpu 0 at 50.484258s (0.449177s ago):\n     hci_add_ltk+0x1f5/0x3a0\n     load_long_term_keys+0x6ea/0x930\n     hci_sock_sendmsg+0x128b/0x22e0\n     sock_write_iter+0x4c0/0x550\n     vfs_write+0x637/0x1010\n     ksys_write+0x1b7/0x200\n     do_syscall_64+0x115/0x6a0\n     entry_SYSCALL_64_after_hwframe+0x77/0x7f\n\n    freed by task 0 on cpu 0 at 50.846944s (0.093664s ago):\n     __rcu_free_sheaf_prepare+0x261/0x2a0\n     rcu_free_sheaf_nobarn+0x1d/0x50\n     rcu_core+0x661/0x1d10\n     handle_softirqs+0x201/0x930\n     __irq_exit_rcu+0x110/0x1e0\n     irq_exit_rcu+0xe/0x20\n     sysvec_apic_timer_interrupt+0x6c/0x80\n     asm_sysvec_apic_timer_interrupt+0x1a/0x20\n     pv_native_safe_halt+0xf/0x20\n     default_idle+0x9/0x10\n     default_idle_call+0x6c/0xb0\n     do_idle+0x3a7/0x650\n     cpu_startup_entry+0x54/0x60\n     rest_init+0x15e/0x2b0\n     start_kernel+0x412/0x4b0\n     x86_64_start_reservations+0x18/0x30\n     x86_64_start_kernel+0x111/0x120\n     common_startup_64+0x13e/0x158\n\n    CPU: 2 UID: 0 PID: 534 Comm: l2cap-ltk-actor Not tainted 7.2.0-rc6-pmb-bt-functional-v1+ #5 PREEMPT(lazy)\n    Hardware name: QEMU Ubuntu 24.04 PC v2 (i440FX + PIIX, arch_caps fix, 1996), BIOS 1.16.3-debian-1.16.3-2 04/01/2014\n    ==================================================================",
+      "vendors": [
+        "Apple"
+      ],
+      "products": [],
+      "cpes": [],
+      "cvss": {
+        "score": null,
+        "severity": "UNKNOWN",
+        "vector": null
+      },
+      "kev": false,
+      "signals": [],
+      "priority": "P4",
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143311"
+    },
+    {
+      "id": "CVE-2026-143214",
+      "published": "2026-12-03T10:17:59.453",
+      "modified": "2026-12-14T11:19:11.540",
+      "description": "In the Linux kernel, the following vulnerability has been resolved:\n\nnet: mana: fix XDP_REDIRECT of pre-allocated RX buffers\n\nmana_pre_alloc_rxbufs() fills the RX rings with plain pages from\ndev_alloc_pages() (from_pool == false), but the rxq is registered with\nMEM_TYPE_PAGE_POOL and mana_run_xdp() builds every xdp_buff with that\nrxq info. mana_rx_skb() frees a !from_pool buffer correctly on\nXDP_PASS, XDP_TX and XDP_DROP, but a redirected buffer is freed through\nits memory model: __xdp_return() hands the plain page to\npage_pool_put_full_netmem(). This triggers the WARN in\ninclude/net/page_pool/helpers.h, breaks the page refcount, RX refills\nfail and the queue stops receiving.\n\nThe pre-allocated buffers fill the whole ring of every rxq created by\nan MTU change, by ethtool -L / -G and, since\ncommit 730ff06d3f5c (\"net: mana: Use page pool fragments for RX buffers\ninstead of full pages to improve memory efficiency.\"), by every XDP\nattach and detach. So on current kernels the first ring of redirected\npackets after attaching an XDP program always hits this.\n\nReproduced on 7.2.11, and on 6.12.113 after ethtool -L, on an Azure\nMANA VF: an XDP program that redirects UDP to an XSKMAP with an AF_XDP\nsocket in copy mode gives WARNINGs at __xdp_return+0x249 (stack\n__xsk_map_redirect, xdp_do_redirect, mana_run_xdp, mana_poll), then\nthe queue stops.\n\nGive each rxq a second xdp_rxq_info registered with\nMEM_TYPE_PAGE_SHARED, the model these buffers had before the page pool\nwas added, and use it for buffers that are not from the pool. Those\nbuffers are already DMA-unmapped by mana_refill_rx_oob() before XDP\nruns, and page_frag_free() frees them whatever their order. Allocating\nthe pre-allocated buffers from the page pool instead would need the\npools to exist before the rxqs and to outlive them, a much larger\nchange.\n\nFound, fixed and tested with an AI coding assistant (Claude Code).",
+      "vendors": [
+        "Microsoft"
+      ],
+      "products": [],
+      "cpes": [],
+      "cvss": {
+        "score": null,
+        "severity": "UNKNOWN",
+        "vector": null
+      },
+      "kev": false,
+      "signals": [],
+      "priority": "P4",
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143214"
+    },
+    {
+      "id": "CVE-2026-143038",
+      "published": "2026-12-03T10:17:31.930",
+      "modified": "2026-12-14T11:19:08.057",
+      "description": "In the Linux kernel, the following vulnerability has been resolved:\n\nsmb: client: retry writeback on interrupts and allocation failures\n\nIssuing writes from a worker only helps when the task is already dying\nat issue time.  A fatal signal can still arrive after that check and\nbefore __smb_send_rqst() checks again, or while waiting for a credit in\ncifs_call_async(), or in the middle of a send.  The write then fails\nwith -ERESTARTSYS, which isn't a replayable error, so netfs marks the\nsubrequest failed and drops its folios clean:\n\n  netfs_sreq: R=000041f6[2] UPLD SUBMT ... s=400000 0/400000\n  smb3_write_err: R=000041f6[2] ... offset=0x400000 len=0x400000 rc=-512\n  netfs_failure: R=000041f6[2] UPLD ... upload e=-512\n\nlosing 4MiB of a 64MiB file closed by a task killed meanwhile.  A failed\nmemory allocation while building or sending a write drops its data the\nsame way.\n\nNo server status maps to an interrupt error or to -ENOMEM, so for\nwriteback such errors always mean the client gave up locally.  Mark the\nsubrequest for retry, with backoff and giving up on umount -f, as cifs\ndid with is_retryable_error() before switching to netfslib and as NFS\ndoes for these errors.  netfs collects writeback from a workqueue, so\nthe retry gets prepared and issued with no signals pending.\n\nOnly the SMB2 read and write paths sleep before replaying, so SMB1 would\nresend such writes right away.  Move the sleep to cifs_issue_read() and\n__cifs_issue_write().",
+      "vendors": [
+        "Apple"
+      ],
+      "products": [],
+      "cpes": [],
+      "cvss": {
+        "score": null,
+        "severity": "UNKNOWN",
+        "vector": null
+      },
+      "kev": false,
+      "signals": [],
+      "priority": "P4",
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143038"
+    },
+    {
+      "id": "CVE-2026-143032",
+      "published": "2026-12-03T10:17:31.077",
+      "modified": "2026-12-14T11:19:07.880",
+      "description": "In the Linux kernel, the following vulnerability has been resolved:\n\nsmb: client: don't write back through O_DIRECT handles\n\nWriteback uses the first writable handle of the inode, which may have\nbeen opened with O_DIRECT.  Such handles are opened with\nFILE_NO_INTERMEDIATE_BUFFERING, for which Windows rejects any unaligned\nI/O with STATUS_INVALID_PARAMETER.  Writeback of partly dirty pages and\nof the unaligned tail of a file through one of them fails, so netfs ends\nit with the folios clean and the data never reaches the server.\n\nxfstests generic/051, where fsstress mixes both kinds of opens, loses\nabout 1% of its writes this way:\n\n  smb3_write_err: ... offset=0xde90d7 len=0xbd0b rc=-22\n\nAll the rejected writes in a network capture were unaligned writes on a\nno-buffering handle; none of the aligned ones, and none of the unaligned\nones on regular handles, were.\n\nPrefer a handle that was not opened with O_DIRECT, and use one that was\nonly if there is no other.",
+      "vendors": [
+        "Apple",
+        "Microsoft"
+      ],
+      "products": [],
+      "cpes": [],
+      "cvss": {
+        "score": null,
+        "severity": "UNKNOWN",
+        "vector": null
+      },
+      "kev": false,
+      "signals": [
+        "REMOTE"
+      ],
+      "priority": "P4",
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143032"
+    },
     {
       "id": "CVE-2026-143856",
       "published": "2026-12-12T19:19:45.787",
@@ -10197,28 +10672,6 @@
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-52910"
     },
     {
-      "id": "CVE-2026-147998",
-      "published": "2026-12-09T07:23:14.017",
-      "modified": "2026-12-10T05:20:01.857",
-      "description": "Use after free in Mobile in Google Chrome on on iOS prior to 159.0.8154.58 allowed a remote attacker to potentially execute arbitrary code outside the sandbox via a crafted HTML page. (Chromium security severity: High)",
-      "vendors": [
-        "Apple"
-      ],
-      "products": [],
-      "cpes": [],
-      "cvss": {
-        "score": 9.6,
-        "severity": "CRITICAL",
-        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:H/I:H/A:H"
-      },
-      "kev": false,
-      "signals": [
-        "REMOTE"
-      ],
-      "priority": "P1",
-      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-147998"
-    },
-    {
       "id": "CVE-2026-147905",
       "published": "2026-12-09T07:22:58.107",
       "modified": "2026-12-10T05:19:56.267",
@@ -16104,26 +16557,6 @@
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143557"
     },
     {
-      "id": "CVE-2026-143556",
-      "published": "2026-12-07T02:18:25.840",
-      "modified": "2026-12-07T15:22:18.440",
-      "description": "In the Linux kernel, the following vulnerability has been resolved:\n\nmm/mmu_gather: flush pending references early before the folio limit\n\nWhen a task zaps mappings (e.g., MADV_DONTNEED), it can drop the PT lock\nand defer dropping the folio references. In the meantime, page faults\ncan refault pagecache folios, creating more references for the same\nfolios. These deferred references can build up over multiple VMAs.\n\nLet's just request a flush after enqueueing folios whose refcount reached\na certain threshold. Start flushing well before new references are refused,\nregardless of the caller's privileges.\n\nWhen returning \"true\" from __tlb_remove_folio_pages_size(), PTE zapping\nwill flush the TLB before dropping the PT lock, but drop the references\nafterwards. Refaults can still race with that, but flushing early reduces\nthe risk of letting others hit the limit.\n\nThis is a temporary measure until we have something better.",
-      "vendors": [
-        "Apple"
-      ],
-      "products": [],
-      "cpes": [],
-      "cvss": {
-        "score": 7.8,
-        "severity": "HIGH",
-        "vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H"
-      },
-      "kev": false,
-      "signals": [],
-      "priority": "P2",
-      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143556"
-    },
-    {
       "id": "CVE-2026-143527",
       "published": "2026-12-07T02:18:22.320",
       "modified": "2026-12-07T15:22:16.617",
@@ -16162,26 +16595,6 @@
       "signals": [],
       "priority": "P2",
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143507"
-    },
-    {
-      "id": "CVE-2026-143506",
-      "published": "2026-12-07T02:18:19.010",
-      "modified": "2026-12-07T15:22:15.670",
-      "description": "In the Linux kernel, the following vulnerability has been resolved:\n\nsmb: client: do not let the server grow a write subrequest\n\nsmb2_writev_callback() takes the byte count from the SMB2 WRITE\nresponse, masks it with 0xFFFF if it is larger than the request (for\nold OS/2 servers), and then copies it into wdata->subreq.len.  A server\ncan return a count that is still larger than the request after the\nmask, for example 0x8002 for a 5-byte write or 0xFFFF for a 4 KiB\nwrite, and the subrequest then covers data that was never sent.\n\nnetfs uses the subrequest length to decide how far the write collector\nmay advance.  With a grown subrequest the collector moves collected_to\npast the data that was issued: netfs_writeback_unlock_folios() walks\nfolio_queue slots that were never filled, and\nrolling_buffer_delete_spent() frees folio_queue segments that later\nin-flight subrequests still use.  This is a use-after-free that a\nmalicious or broken server triggers from an ordinary write:\n\n  BUG: KASAN: slab-use-after-free in netfs_limit_iter+0xed4/0x1040\n  Read of size 1 at addr ff11000010561511 by task kworker/u8:4/63\n  Workqueue: events_unbound netfs_write_collection_worker\n   netfs_limit_iter+0xed4/0x1040\n   netfs_retry_writes+0x1410/0x1e90\n   netfs_write_collection+0x2647/0x3880\n   netfs_write_collection_worker+0x1cd/0x3e0\n  Allocated by task 141:\n   netfs_folioq_alloc+0x39a/0x470\n   rolling_buffer_init+0x29/0xc0\n   netfs_create_write_req+0x12f/0x840\n  Freed by task 42:\n   rolling_buffer_delete_spent+0xb1/0x220\n   netfs_write_collection+0x1f62/0x3880\n\nNever change the subrequest length from the response.  If the count is\nstill larger than the request after the mask, fail the write with -EIO\nand record it with a new write_overlarge trace point, like the read\npath does with read_overlarge.  A short count still returns -ENOSPC as\nbefore.\n\nThe folio_queue form of the use-after-free exists since\ncommit cd0277ed0c18 (\"netfs: Use new folio_queue data type and\niterator instead of xarray iter\").",
-      "vendors": [
-        "Apple"
-      ],
-      "products": [],
-      "cpes": [],
-      "cvss": {
-        "score": 8.8,
-        "severity": "HIGH",
-        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H"
-      },
-      "kev": false,
-      "signals": [],
-      "priority": "P2",
-      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143506"
     },
     {
       "id": "CVE-2026-12068",
@@ -17384,26 +17797,6 @@
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143728"
     },
     {
-      "id": "CVE-2026-143716",
-      "published": "2026-12-07T02:18:44.190",
-      "modified": "2026-12-07T02:18:44.190",
-      "description": "In the Linux kernel, the following vulnerability has been resolved:\n\nx86/efi: Disregard the INITRD and MEMATTR config tables after kexec\n\nWhen the EFI stub loads the initrd itself, it describes its location and\nsize to the core kernel via a LINUX_EFI_INITRD_MEDIA_GUID configuration\ntable, which is allocated from EFI loader data, just like the initrd.\nOn x86, the stub passes the same information via boot_params as well,\nwhich takes precedence, but the core kernel will fall back to the INITRD\nconfig table if boot_params does not describe an initrd.\n\nThe EFI configuration table array is passed on to kexec'd kernels as-is,\nand so a kexec'd kernel that is booted without an initrd will pick up\nthe INITRD config table that was installed during the original boot, and\nuse the initrd it describes, which no longer exists at that point.\n\nCommit 6e62d1c6f2c7 (\"efi: Wipe INITRD config table from memory after\nconsumption\") mitigated this by wiping the base and size fields of the\ntable once it has been consumed. However, the memory holding the table\nis released to the page allocator as well, and so it may have been\nreused by the time the kexec occurs, in which case the kexec'd kernel\nwill interpret whatever happens to be stored there as the base and size\nof the initrd, e.g.,\n\n  [    0.000000] efi: ... INITRD=0x7c41cc18 ...\n  [    0.000000] RAMDISK: [mem 0x9090909090909090-0xd1e7d1e68aaeafff]\n  [    0.000000] Kernel panic - not syncing: Cannot find place for new RAMDISK of size 4708303772963442675\n\nCrash kernels will find the stale table as well, and wipe it again, i.e.,\nwrite to the memory of the crashed kernel that they are supposed to\ncapture.\n\nBoth kexec_file_load() and kexec-tools pass a SETUP_EFI setup_data entry\nto the next kernel when EFI is enabled, which the x86 EFI code already\nrelies on to detect that it was booted via kexec. Such kernels are\nentered directly, bypassing the EFI stub, and so any INITRD config table\nthey encounter is necessarily stale. So wire up\nefi_config_table_is_usable() for x86, and use it to disregard the INITRD\nconfig table when a SETUP_EFI setup_data entry is present.\n\nWhile at it, use the same mechanism to disregard the Memory Attributes\ntable after kexec, which is currently achieved by overwriting its address\nin the firmware's config table array with EFI_INVALID_TABLE_ADDR in\nefi_reuse_config(). This only happens on 64-bit firmware, and only if\nthe SETUP_EFI entry carries the address of an SMBIOS table, which\nkexec-tools does not provide on systems that only expose an SMBIOS3\nentry point. In that case, the kexec'd kernel will parse the table, which\nmay be stale as well, given that EDK2 based firmware allocates it from\nEFI boot services data, which is released to the page allocator after\nboot too, e.g.,\n\n  [    0.000000] efi: memattr: Unexpected EFI Memory Attributes table version -1958647317",
-      "vendors": [
-        "Apple"
-      ],
-      "products": [],
-      "cpes": [],
-      "cvss": {
-        "score": null,
-        "severity": "UNKNOWN",
-        "vector": null
-      },
-      "kev": false,
-      "signals": [],
-      "priority": "P4",
-      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143716"
-    },
-    {
       "id": "CVE-2026-143705",
       "published": "2026-12-07T02:18:42.917",
       "modified": "2026-12-07T02:18:42.917",
@@ -17524,46 +17917,6 @@
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143569"
     },
     {
-      "id": "CVE-2026-143567",
-      "published": "2026-12-07T02:18:27.097",
-      "modified": "2026-12-07T02:18:27.097",
-      "description": "In the Linux kernel, the following vulnerability has been resolved:\n\nmm/khugepaged: don't map folios that are not uptodate in MADV_COLLAPSE\n\nmadvise(MADV_COLLAPSE) can map PMD-sized pagecache folios that are not\nuptodate. For example, shmem fallocate() can put such folios into the\npage cache.\n\ncollapse_file() already refuses to proceed with folios that are not\nuptodate. Let's just do the same in try_collapse_pte_mapped_thp() and skip\nsuch folios, leaving handling to the page faults.\n\nNote that collapse_file() effectively clears shmem folios through\nshmem_get_folio(); let's keep this fix simple and simply let the page\nfault path deal with that.",
-      "vendors": [
-        "Apple"
-      ],
-      "products": [],
-      "cpes": [],
-      "cvss": {
-        "score": null,
-        "severity": "UNKNOWN",
-        "vector": null
-      },
-      "kev": false,
-      "signals": [],
-      "priority": "P4",
-      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143567"
-    },
-    {
-      "id": "CVE-2026-143566",
-      "published": "2026-12-07T02:18:26.953",
-      "modified": "2026-12-07T02:18:26.953",
-      "description": "In the Linux kernel, the following vulnerability has been resolved:\n\nmm/memfd: handle GUP pins more reliably when write-sealing\n\nmemfd_wait_for_pins() detects GUP references by comparing a folio's\nactual refcount with its expected refcount. As spelled out by\nfolio_expected_ref_count(), obtaining the expected refcount when there\ncan be concurrent folio (un)mapping is racy.\n\nSo it is possible that a changing folio mapcount can race with our\ncheck for GUP references, and F_SEAL_WRITE might succeed even if there\nare some, allowing file contents to be modified after sealing.\n\nFor folios with a reliable pincount, detect FOLL_PIN references using\nfolio_maybe_dma_pinned() before falling back to the refcount comparison.\nFor small folios without that, the 1024 pinning BIAS makes it very hard\n(although not impossible) to misguide the refcount comparison.\n\nThis improves FOLL_PIN detection for folios with a pincount. Handling\nFOLL_GET and small folios requires a more fundamental change.\n\nFortunately, most interfaces that allow for GUP'ing such pages use\nFOLL_PIN, in particular interfaces using FOLL_LONGTERM. However, we\nstill have some FOLL_GET leftovers ...",
-      "vendors": [
-        "Apple"
-      ],
-      "products": [],
-      "cpes": [],
-      "cvss": {
-        "score": null,
-        "severity": "UNKNOWN",
-        "vector": null
-      },
-      "kev": false,
-      "signals": [],
-      "priority": "P4",
-      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143566"
-    },
-    {
       "id": "CVE-2026-143565",
       "published": "2026-12-07T02:18:26.850",
       "modified": "2026-12-07T02:18:26.850",
@@ -17602,26 +17955,6 @@
       "signals": [],
       "priority": "P4",
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143537"
-    },
-    {
-      "id": "CVE-2026-143536",
-      "published": "2026-12-07T02:18:23.407",
-      "modified": "2026-12-07T02:18:23.407",
-      "description": "In the Linux kernel, the following vulnerability has been resolved:\n\nocfs2: fix kernel BUG in ocfs2_page_mkwrite() when write_end fails\n\nsyzbot reported a kernel BUG in the ocfs2 write fault path:\n\n  (syz.0.17,5578,0):ocfs2_write_end_nolock:1945 ERROR: status = -30\n  kernel BUG at fs/ocfs2/mmap.c:106!\n  Call Trace:\n   do_page_mkwrite+0x147/0x310 mm/memory.c:3879\n   do_shared_fault mm/memory.c:6145 [inline]\n   handle_mm_fault+0x1a53/0x3750 mm/memory.c:6943\n\n__ocfs2_page_mkwrite() calls ocfs2_write_begin_nolock() and then\nocfs2_write_end_nolock(), and uses BUG_ON() to assert that the latter\nreturns the full length.  But ocfs2_write_end_nolock() can fail: since\ncommit 7f27ec978b0e (\"ocfs2: call ocfs2_journal_access_di() before\nocfs2_journal_dirty() in ocfs2_write_end_nolock()\") it gets journal\naccess to the inode buffer again, because the handle may have been\nrestarted since ocfs2_write_begin_nolock().  That fails with -EROFS or\n-EIO once the journal has been aborted or jbd2 has seen write errors\non the device.  The syzbot reproducer gets there by shrinking the\nbacking loop device to zero with LOOP_SET_STATUS while writing to a\nshared file mapping.\n\nHandle the failure instead of crashing.  ocfs2_write_end_nolock()\nleaves the mmap folio locked, because ocfs2_unlock_folios() skips it\nwhen w_target_locked is set so that it can be returned with\nVM_FAULT_LOCKED, and do_page_mkwrite() does not unlock it either when\n->page_mkwrite() returns an error.  So unlock it and fail the fault;\nthe faulting task gets SIGBUS, like for the other errors in this\nfunction.\n\nFor an mmap write ocfs2_write_end_nolock() returns either len or a\nnegative errno: inline data has already been converted to extents by\nocfs2_write_begin_nolock(), and copied is equal to len.\n\nThe BUG matters for local mounts, where the filesystem is expected to\ngo read-only and keep running after a journal abort.  On clustered\nmounts ocfs2_abort() panics the node anyway as soon as it notices the\naborted journal.\n\n\n fs/ocfs2/mmap.c |   12 +++++++++++-\n 1 file changed, 11 insertions(+), 1 deletion(-)",
-      "vendors": [
-        "Apple"
-      ],
-      "products": [],
-      "cpes": [],
-      "cvss": {
-        "score": null,
-        "severity": "UNKNOWN",
-        "vector": null
-      },
-      "kev": false,
-      "signals": [],
-      "priority": "P4",
-      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143536"
     },
     {
       "id": "CVE-2026-143535",
@@ -30400,1477 +30733,6 @@
       ],
       "priority": "P3",
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-49331"
-    },
-    {
-      "id": "CVE-2026-35092",
-      "published": "2026-04-01T14:16:57.237",
-      "modified": "2026-11-26T22:17:57.987",
-      "description": "A flaw was found in Corosync. An integer overflow vulnerability in Corosync's join message sanity validation allows a remote, unauthenticated attacker to send crafted User Datagram Protocol (UDP) packets. This can cause the service to crash, leading to a denial of service. This vulnerability specifically affects Corosync deployments configured to use totemudp/totemudpu mode.",
-      "vendors": [
-        "Red Hat"
-      ],
-      "products": [
-        {
-          "vendor": "Red Hat",
-          "product": "openshift",
-          "version": "4.0",
-          "cpe": "cpe:2.3:a:redhat:openshift:4.0:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux",
-          "version": "7.0",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux:7.0:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux",
-          "version": "8.0",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux:8.0:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux",
-          "version": "9.0",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux:9.0:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux",
-          "version": "10.0",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux:10.0:*:*:*:*:*:*:*"
-        }
-      ],
-      "cpes": [
-        "cpe:2.3:a:corosync:corosync:-:*:*:*:*:*:*:*",
-        "cpe:2.3:a:redhat:openshift:4.0:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux:7.0:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux:8.0:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux:9.0:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux:10.0:*:*:*:*:*:*:*"
-      ],
-      "cvss": {
-        "score": 7.5,
-        "severity": "HIGH",
-        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
-      },
-      "kev": false,
-      "signals": [
-        "DOS"
-      ],
-      "priority": "P2",
-      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-35092"
-    },
-    {
-      "id": "CVE-2026-35091",
-      "published": "2026-04-01T14:16:57.040",
-      "modified": "2026-11-26T22:17:57.647",
-      "description": "A flaw was found in Corosync. A remote unauthenticated attacker can exploit a wrong return value vulnerability in the Corosync membership commit token sanity check by sending a specially crafted User Datagram Protocol (UDP) packet. This can lead to an out-of-bounds read, causing a denial of service (DoS) and potentially disclosing limited memory contents",
-      "vendors": [
-        "Red Hat"
-      ],
-      "products": [
-        {
-          "vendor": "Red Hat",
-          "product": "openshift",
-          "version": "4.0",
-          "cpe": "cpe:2.3:a:redhat:openshift:4.0:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux",
-          "version": "7.0",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux:7.0:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux",
-          "version": "8.0",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux:8.0:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux",
-          "version": "9.0",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux:9.0:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux",
-          "version": "10.0",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux:10.0:*:*:*:*:*:*:*"
-        }
-      ],
-      "cpes": [
-        "cpe:2.3:a:corosync:corosync:-:*:*:*:*:*:*:*",
-        "cpe:2.3:a:redhat:openshift:4.0:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux:7.0:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux:8.0:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux:9.0:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux:10.0:*:*:*:*:*:*:*"
-      ],
-      "cvss": {
-        "score": 8.2,
-        "severity": "HIGH",
-        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:H"
-      },
-      "kev": false,
-      "signals": [
-        "DOS"
-      ],
-      "priority": "P2",
-      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-35091"
-    },
-    {
-      "id": "CVE-2026-34002",
-      "published": "2026-05-05T16:16:11.787",
-      "modified": "2026-11-26T22:17:57.313",
-      "description": "A flaw was found in the X.Org X server. This vulnerability, an out-of-bounds read, affects the XKB (X Keyboard Extension) modifier map handling. An attacker with access to the X11 server can exploit this by sending a malformed request, which causes the server to read beyond its intended memory boundaries. This can lead to the exposure of sensitive information or cause the server to crash, resulting in a denial of service.",
-      "vendors": [
-        "Red Hat"
-      ],
-      "products": [
-        {
-          "vendor": "Red Hat",
-          "product": "codeready linux builder eus",
-          "version": "9.4",
-          "cpe": "cpe:2.3:a:redhat:codeready_linux_builder_eus:9.4:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "codeready linux builder eus",
-          "version": "9.6",
-          "cpe": "cpe:2.3:a:redhat:codeready_linux_builder_eus:9.6:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "codeready linux builder eus",
-          "version": "10.0",
-          "cpe": "cpe:2.3:a:redhat:codeready_linux_builder_eus:10.0:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux",
-          "version": "6.0",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux:6.0:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux",
-          "version": "7.0",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux:7.0:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux",
-          "version": "8.0",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux:8.0:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux",
-          "version": "9.0",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux:9.0:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux",
-          "version": "10.0",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux:10.0:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux aus",
-          "version": "8.4",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux_aus:8.4:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux aus",
-          "version": "8.6",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux_aus:8.6:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux eus",
-          "version": "8.4",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux_eus:8.4:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux eus",
-          "version": "8.6",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux_eus:8.6:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux eus",
-          "version": "9.4",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux_eus:9.4:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux eus",
-          "version": "9.6",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux_eus:9.6:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux eus",
-          "version": "10.0",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux_eus:10.0:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux server",
-          "version": "6.0",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux_server:6.0:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux server",
-          "version": "7.0",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux_server:7.0:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux tus",
-          "version": "8.6",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux_tus:8.6:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux tus",
-          "version": "8.8",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux_tus:8.8:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux update services for sap solutions",
-          "version": "8.6",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux_update_services_for_sap_solutions:8.6:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux update services for sap solutions",
-          "version": "8.8",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux_update_services_for_sap_solutions:8.8:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux update services for sap solutions",
-          "version": "9.0",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux_update_services_for_sap_solutions:9.0:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux update services for sap solutions",
-          "version": "9.2",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux_update_services_for_sap_solutions:9.2:*:*:*:*:*:*:*"
-        }
-      ],
-      "cpes": [
-        "cpe:2.3:a:x.org:x_server:*:*:*:*:*:*:*:*",
-        "cpe:2.3:a:x.org:xwayland:*:*:*:*:*:*:*:*",
-        "cpe:2.3:a:redhat:codeready_linux_builder_eus:9.4:*:*:*:*:*:*:*",
-        "cpe:2.3:a:redhat:codeready_linux_builder_eus:9.6:*:*:*:*:*:*:*",
-        "cpe:2.3:a:redhat:codeready_linux_builder_eus:10.0:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux:6.0:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux:7.0:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux:8.0:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux:9.0:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux:10.0:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux_aus:8.4:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux_aus:8.6:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux_eus:8.4:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux_eus:8.6:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux_eus:9.4:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux_eus:9.6:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux_eus:10.0:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux_server:6.0:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux_server:7.0:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux_tus:8.6:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux_tus:8.8:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux_update_services_for_sap_solutions:8.6:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux_update_services_for_sap_solutions:8.8:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux_update_services_for_sap_solutions:9.0:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux_update_services_for_sap_solutions:9.2:*:*:*:*:*:*:*"
-      ],
-      "cvss": {
-        "score": 6.1,
-        "severity": "MEDIUM",
-        "vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:N/A:L"
-      },
-      "kev": false,
-      "signals": [
-        "DOS",
-        "INFORMATION_DISCLOSURE"
-      ],
-      "priority": "P3",
-      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-34002"
-    },
-    {
-      "id": "CVE-2026-34000",
-      "published": "2026-05-05T16:16:11.647",
-      "modified": "2026-11-26T22:17:56.983",
-      "description": "A flaw was found in the X.Org X server. This out-of-bounds read vulnerability in the XKB geometry processing, specifically within the `CheckSetGeom()` and `XkbAddGeomKeyAlias` functions, allows an attacker to read uninitialized or out-of-bounds memory. An attacker with a connection to the X11 server, either locally or remotely, can exploit this without user interaction. This could lead to the disclosure of memory contents or cause a denial of service by crashing the server.",
-      "vendors": [
-        "Red Hat"
-      ],
-      "products": [
-        {
-          "vendor": "Red Hat",
-          "product": "codeready linux builder eus",
-          "version": "9.4",
-          "cpe": "cpe:2.3:a:redhat:codeready_linux_builder_eus:9.4:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "codeready linux builder eus",
-          "version": "9.6",
-          "cpe": "cpe:2.3:a:redhat:codeready_linux_builder_eus:9.6:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "codeready linux builder eus",
-          "version": "10.0",
-          "cpe": "cpe:2.3:a:redhat:codeready_linux_builder_eus:10.0:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux",
-          "version": "6.0",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux:6.0:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux",
-          "version": "7.0",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux:7.0:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux",
-          "version": "8.0",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux:8.0:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux",
-          "version": "9.0",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux:9.0:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux",
-          "version": "10.0",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux:10.0:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux aus",
-          "version": "8.4",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux_aus:8.4:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux aus",
-          "version": "8.6",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux_aus:8.6:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux eus",
-          "version": "8.4",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux_eus:8.4:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux eus",
-          "version": "8.6",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux_eus:8.6:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux eus",
-          "version": "9.4",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux_eus:9.4:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux eus",
-          "version": "9.6",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux_eus:9.6:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux eus",
-          "version": "10.0",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux_eus:10.0:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux server",
-          "version": "6.0",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux_server:6.0:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux server",
-          "version": "7.0",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux_server:7.0:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux tus",
-          "version": "8.6",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux_tus:8.6:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux tus",
-          "version": "8.8",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux_tus:8.8:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux update services for sap solutions",
-          "version": "8.6",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux_update_services_for_sap_solutions:8.6:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux update services for sap solutions",
-          "version": "8.8",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux_update_services_for_sap_solutions:8.8:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux update services for sap solutions",
-          "version": "9.0",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux_update_services_for_sap_solutions:9.0:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux update services for sap solutions",
-          "version": "9.2",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux_update_services_for_sap_solutions:9.2:*:*:*:*:*:*:*"
-        }
-      ],
-      "cpes": [
-        "cpe:2.3:a:x.org:x_server:*:*:*:*:*:*:*:*",
-        "cpe:2.3:a:x.org:xwayland:*:*:*:*:*:*:*:*",
-        "cpe:2.3:a:redhat:codeready_linux_builder_eus:9.4:*:*:*:*:*:*:*",
-        "cpe:2.3:a:redhat:codeready_linux_builder_eus:9.6:*:*:*:*:*:*:*",
-        "cpe:2.3:a:redhat:codeready_linux_builder_eus:10.0:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux:6.0:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux:7.0:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux:8.0:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux:9.0:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux:10.0:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux_aus:8.4:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux_aus:8.6:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux_eus:8.4:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux_eus:8.6:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux_eus:9.4:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux_eus:9.6:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux_eus:10.0:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux_server:6.0:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux_server:7.0:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux_tus:8.6:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux_tus:8.8:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux_update_services_for_sap_solutions:8.6:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux_update_services_for_sap_solutions:8.8:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux_update_services_for_sap_solutions:9.0:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux_update_services_for_sap_solutions:9.2:*:*:*:*:*:*:*"
-      ],
-      "cvss": {
-        "score": 6.1,
-        "severity": "MEDIUM",
-        "vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:N/A:L"
-      },
-      "kev": false,
-      "signals": [
-        "REMOTE",
-        "DOS"
-      ],
-      "priority": "P3",
-      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-34000"
-    },
-    {
-      "id": "CVE-2026-2340",
-      "published": "2026-05-27T14:16:44.387",
-      "modified": "2026-11-26T22:17:56.690",
-      "description": "A flaw was found in Samba’s vfs_worm module. The module is intended to provide write-once, read-many (WORM) protections by preventing modification of files after a configurable grace period. Due to insufficient validation during rename operations, an authenticated user with write access to a share could overwrite a protected file by renaming a newly created file over the existing WORM-protected file.",
-      "vendors": [
-        "Red Hat"
-      ],
-      "products": [
-        {
-          "vendor": "Red Hat",
-          "product": "openshift container platform",
-          "version": "*",
-          "cpe": "cpe:2.3:a:redhat:openshift_container_platform:*:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux",
-          "version": "7.0",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux:7.0:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux",
-          "version": "8.0",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux:8.0:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux",
-          "version": "9.0",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux:9.0:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux",
-          "version": "10.0",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux:10.0:*:*:*:*:*:*:*"
-        }
-      ],
-      "cpes": [
-        "cpe:2.3:a:samba:samba:*:*:*:*:*:*:*:*",
-        "cpe:2.3:a:redhat:openshift_container_platform:*:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux:7.0:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux:8.0:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux:9.0:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux:10.0:*:*:*:*:*:*:*"
-      ],
-      "cvss": {
-        "score": 6.5,
-        "severity": "MEDIUM",
-        "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:N/I:H/A:N"
-      },
-      "kev": false,
-      "signals": [],
-      "priority": "P3",
-      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-2340"
-    },
-    {
-      "id": "CVE-2026-12542",
-      "published": "2026-10-01T18:17:15.033",
-      "modified": "2026-11-26T22:17:54.957",
-      "description": "A flaw was found in Foreman. The foreman-tail utility is vulnerable to OS command injection due to the unsafe use of the eval command. The script takes user-supplied arguments and incorporates them directly into a string that is then executed by eval to expand file paths. Because the input is not sanitized or quoted, a local attacker can inject shell metacharacters (e.g., ;, &, |) to execute arbitrary system commands.",
-      "vendors": [
-        "Red Hat"
-      ],
-      "products": [
-        {
-          "vendor": "Red Hat",
-          "product": "satellite",
-          "version": "*",
-          "cpe": "cpe:2.3:a:redhat:satellite:*:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux",
-          "version": "8.0",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux:8.0:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux",
-          "version": "9.0",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux:9.0:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "satellite",
-          "version": "6.0",
-          "cpe": "cpe:2.3:a:redhat:satellite:6.0:*:*:*:*:*:*:*"
-        }
-      ],
-      "cpes": [
-        "cpe:2.3:a:redhat:satellite:*:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux:8.0:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux:9.0:*:*:*:*:*:*:*",
-        "cpe:2.3:a:theforeman:foreman:*:*:*:*:*:*:*:*",
-        "cpe:2.3:a:theforeman:foreman:5.0.0:*:*:*:*:*:*:*",
-        "cpe:2.3:a:redhat:satellite:6.0:*:*:*:*:*:*:*"
-      ],
-      "cvss": {
-        "score": 5.3,
-        "severity": "MEDIUM",
-        "vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:L/I:L/A:L"
-      },
-      "kev": false,
-      "signals": [],
-      "priority": "P3",
-      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-12542"
-    },
-    {
-      "id": "CVE-2026-11788",
-      "published": "2026-06-09T14:16:36.940",
-      "modified": "2026-11-26T22:17:54.657",
-      "description": "A flaw was found in 389 Directory Server. The dereference control plugin does not check for allocation failure before using a BER structure, allowing an unauthenticated remote attacker to crash the LDAP server when the system is under memory pressure.",
-      "vendors": [
-        "Red Hat"
-      ],
-      "products": [
-        {
-          "vendor": "Red Hat",
-          "product": "directory server",
-          "version": "11.0",
-          "cpe": "cpe:2.3:a:redhat:directory_server:11.0:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "directory server",
-          "version": "12.0",
-          "cpe": "cpe:2.3:a:redhat:directory_server:12.0:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "directory server",
-          "version": "13.0",
-          "cpe": "cpe:2.3:a:redhat:directory_server:13.0:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "389 directory server",
-          "version": "-",
-          "cpe": "cpe:2.3:o:redhat:389_directory_server:-:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux",
-          "version": "7.0",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux:7.0:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux",
-          "version": "8.0",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux:8.0:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux",
-          "version": "9.0",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux:9.0:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux",
-          "version": "10.0",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux:10.0:*:*:*:*:*:*:*"
-        }
-      ],
-      "cpes": [
-        "cpe:2.3:a:redhat:directory_server:11.0:*:*:*:*:*:*:*",
-        "cpe:2.3:a:redhat:directory_server:12.0:*:*:*:*:*:*:*",
-        "cpe:2.3:a:redhat:directory_server:13.0:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:389_directory_server:-:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux:7.0:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux:8.0:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux:9.0:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux:10.0:*:*:*:*:*:*:*"
-      ],
-      "cvss": {
-        "score": 5.9,
-        "severity": "MEDIUM",
-        "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:N/A:H"
-      },
-      "kev": false,
-      "signals": [
-        "REMOTE"
-      ],
-      "priority": "P3",
-      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-11788"
-    },
-    {
-      "id": "CVE-2026-11770",
-      "published": "2026-07-31T10:16:44.720",
-      "modified": "2026-11-26T22:17:54.510",
-      "description": "A flaw was found in 389 Directory Server. An unauthenticated remote attacker can inject LDAP search filters into the CleanAllRUV replication status-check extended operation. Because the handler performs the search against cn=config with elevated replication plugin privileges and returns a boolean match result, the attacker can extract sensitive server configuration metadata, including replication bind DNs and password storage scheme information.",
-      "vendors": [
-        "Red Hat"
-      ],
-      "products": [
-        {
-          "vendor": "Red Hat",
-          "product": "directory server",
-          "version": "11.0",
-          "cpe": "cpe:2.3:a:redhat:directory_server:11.0:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "directory server",
-          "version": "12.0",
-          "cpe": "cpe:2.3:a:redhat:directory_server:12.0:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "directory server",
-          "version": "13.0",
-          "cpe": "cpe:2.3:a:redhat:directory_server:13.0:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "389 directory server",
-          "version": "-",
-          "cpe": "cpe:2.3:o:redhat:389_directory_server:-:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux",
-          "version": "7.0",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux:7.0:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux",
-          "version": "8.0",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux:8.0:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux",
-          "version": "9.0",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux:9.0:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux",
-          "version": "10.0",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux:10.0:*:*:*:*:*:*:*"
-        }
-      ],
-      "cpes": [
-        "cpe:2.3:a:redhat:directory_server:11.0:*:*:*:*:*:*:*",
-        "cpe:2.3:a:redhat:directory_server:12.0:*:*:*:*:*:*:*",
-        "cpe:2.3:a:redhat:directory_server:13.0:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:389_directory_server:-:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux:7.0:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux:8.0:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux:9.0:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux:10.0:*:*:*:*:*:*:*"
-      ],
-      "cvss": {
-        "score": 7.5,
-        "severity": "HIGH",
-        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N"
-      },
-      "kev": false,
-      "signals": [
-        "REMOTE"
-      ],
-      "priority": "P2",
-      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-11770"
-    },
-    {
-      "id": "CVE-2025-62231",
-      "published": "2025-10-30T05:15:39.120",
-      "modified": "2026-11-26T22:17:53.950",
-      "description": "A flaw was identified in the X.Org X server’s X Keyboard (Xkb) extension where improper bounds checking in the XkbSetCompatMap() function can cause an unsigned short overflow. If an attacker sends specially crafted input data, the value calculation may overflow, leading to memory corruption or a crash.",
-      "vendors": [
-        "Red Hat"
-      ],
-      "products": [
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux",
-          "version": "8.0",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux:8.0:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux",
-          "version": "9.0",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux:9.0:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux",
-          "version": "10.0",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux:10.0:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux aus",
-          "version": "8.2",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux_aus:8.2:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux aus",
-          "version": "8.4",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux_aus:8.4:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux aus",
-          "version": "8.6",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux_aus:8.6:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux els",
-          "version": "6.0",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux_els:6.0:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux els",
-          "version": "7.0",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux_els:7.0:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux eus",
-          "version": "8.4",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux_eus:8.4:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux eus",
-          "version": "9.4",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux_eus:9.4:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux tus",
-          "version": "8.6",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux_tus:8.6:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux tus",
-          "version": "8.8",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux_tus:8.8:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux update services for sap solutions",
-          "version": "8.6",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux_update_services_for_sap_solutions:8.6:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux update services for sap solutions",
-          "version": "8.8",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux_update_services_for_sap_solutions:8.8:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux update services for sap solutions",
-          "version": "9.0",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux_update_services_for_sap_solutions:9.0:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux update services for sap solutions",
-          "version": "9.2",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux_update_services_for_sap_solutions:9.2:*:*:*:*:*:*:*"
-        }
-      ],
-      "cpes": [
-        "cpe:2.3:a:x.org:x_server:*:*:*:*:*:*:*:*",
-        "cpe:2.3:a:x.org:xwayland:*:*:*:*:*:*:*:*",
-        "cpe:2.3:a:ibm:vios:*:*:*:*:*:*:*:*",
-        "cpe:2.3:a:ibm:vios:4.1.2.0:*:*:*:*:*:*:*",
-        "cpe:2.3:o:ibm:aix:*:*:*:*:*:*:*:*",
-        "cpe:2.3:o:ibm:aix:7.3.4:*:*:*:*:*:*:*",
-        "cpe:2.3:o:debian:debian_linux:11.0:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux:8.0:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux:9.0:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux:10.0:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux_aus:8.2:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux_aus:8.4:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux_aus:8.6:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux_els:6.0:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux_els:7.0:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux_eus:8.4:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux_eus:9.4:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux_tus:8.6:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux_tus:8.8:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux_update_services_for_sap_solutions:8.6:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux_update_services_for_sap_solutions:8.8:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux_update_services_for_sap_solutions:9.0:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux_update_services_for_sap_solutions:9.2:*:*:*:*:*:*:*"
-      ],
-      "cvss": {
-        "score": 7.3,
-        "severity": "HIGH",
-        "vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:L/A:H"
-      },
-      "kev": false,
-      "signals": [],
-      "priority": "P2",
-      "url": "https://nvd.nist.gov/vuln/detail/CVE-2025-62231"
-    },
-    {
-      "id": "CVE-2025-62230",
-      "published": "2025-10-30T06:15:45.593",
-      "modified": "2026-11-26T22:17:53.583",
-      "description": "A flaw was discovered in the X.Org X server’s X Keyboard (Xkb) extension when handling client resource cleanup. The software frees certain data structures without properly detaching related resources, leading to a use-after-free condition. This can cause memory corruption or a crash when affected clients disconnect.",
-      "vendors": [
-        "Red Hat"
-      ],
-      "products": [
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux",
-          "version": "8.0",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux:8.0:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux",
-          "version": "9.0",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux:9.0:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux",
-          "version": "10.0",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux:10.0:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux aus",
-          "version": "8.2",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux_aus:8.2:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux aus",
-          "version": "8.4",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux_aus:8.4:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux aus",
-          "version": "8.6",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux_aus:8.6:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux els",
-          "version": "6.0",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux_els:6.0:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux els",
-          "version": "7.0",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux_els:7.0:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux eus",
-          "version": "8.4",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux_eus:8.4:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux eus",
-          "version": "9.4",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux_eus:9.4:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux tus",
-          "version": "8.6",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux_tus:8.6:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux tus",
-          "version": "8.8",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux_tus:8.8:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux update services for sap solutions",
-          "version": "8.6",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux_update_services_for_sap_solutions:8.6:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux update services for sap solutions",
-          "version": "8.8",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux_update_services_for_sap_solutions:8.8:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux update services for sap solutions",
-          "version": "9.0",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux_update_services_for_sap_solutions:9.0:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux update services for sap solutions",
-          "version": "9.2",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux_update_services_for_sap_solutions:9.2:*:*:*:*:*:*:*"
-        }
-      ],
-      "cpes": [
-        "cpe:2.3:a:x.org:x_server:*:*:*:*:*:*:*:*",
-        "cpe:2.3:a:x.org:xwayland:*:*:*:*:*:*:*:*",
-        "cpe:2.3:a:ibm:vios:*:*:*:*:*:*:*:*",
-        "cpe:2.3:a:ibm:vios:4.1.2.0:*:*:*:*:*:*:*",
-        "cpe:2.3:o:ibm:aix:*:*:*:*:*:*:*:*",
-        "cpe:2.3:o:ibm:aix:7.3.4:*:*:*:*:*:*:*",
-        "cpe:2.3:o:debian:debian_linux:11.0:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux:8.0:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux:9.0:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux:10.0:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux_aus:8.2:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux_aus:8.4:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux_aus:8.6:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux_els:6.0:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux_els:7.0:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux_eus:8.4:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux_eus:9.4:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux_tus:8.6:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux_tus:8.8:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux_update_services_for_sap_solutions:8.6:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux_update_services_for_sap_solutions:8.8:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux_update_services_for_sap_solutions:9.0:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux_update_services_for_sap_solutions:9.2:*:*:*:*:*:*:*"
-      ],
-      "cvss": {
-        "score": 7.3,
-        "severity": "HIGH",
-        "vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:L/A:H"
-      },
-      "kev": false,
-      "signals": [],
-      "priority": "P2",
-      "url": "https://nvd.nist.gov/vuln/detail/CVE-2025-62230"
-    },
-    {
-      "id": "CVE-2026-10533",
-      "published": "2026-06-01T15:16:33.443",
-      "modified": "2026-11-26T21:17:15.580",
-      "description": "A flaw was found in OpenShift Container Platform. Completed pods with restartPolicy: Never do not count toward ResourceQuota pod limits, and Kubernetes events are not quota-scoped. A non-privileged user who can create pods in a namespace can exploit this to generate a large volume of events that accumulate in etcd, causing API server performance degradation across the cluster.",
-      "vendors": [
-        "Red Hat"
-      ],
-      "products": [
-        {
-          "vendor": "Red Hat",
-          "product": "openshift container platform",
-          "version": "4.0",
-          "cpe": "cpe:2.3:a:redhat:openshift_container_platform:4.0:*:*:*:*:*:*:*"
-        }
-      ],
-      "cpes": [
-        "cpe:2.3:a:redhat:openshift_container_platform:4.0:*:*:*:*:*:*:*"
-      ],
-      "cvss": {
-        "score": 5.0,
-        "severity": "MEDIUM",
-        "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:C/C:N/I:N/A:L"
-      },
-      "kev": false,
-      "signals": [],
-      "priority": "P3",
-      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-10533"
-    },
-    {
-      "id": "CVE-2026-0980",
-      "published": "2026-02-27T08:17:09.647",
-      "modified": "2026-11-26T21:17:14.553",
-      "description": "A flaw was found in rubyipmi, a gem used in the Baseboard Management Controller (BMC) component of Red Hat Satellite. An authenticated attacker with host creation or update permissions could exploit this vulnerability by crafting a malicious username for the BMC interface. This could lead to remote code execution (RCE) on the system.",
-      "vendors": [
-        "Red Hat"
-      ],
-      "products": [
-        {
-          "vendor": "Red Hat",
-          "product": "satellite",
-          "version": "6.0",
-          "cpe": "cpe:2.3:a:redhat:satellite:6.0:*:*:*:*:*:*:*"
-        }
-      ],
-      "cpes": [
-        "cpe:2.3:a:redhat:satellite:6.0:*:*:*:*:*:*:*",
-        "cpe:2.3:a:logicminds:rubyipmi:*:*:*:*:*:*:*:*"
-      ],
-      "cvss": {
-        "score": 8.3,
-        "severity": "HIGH",
-        "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:L"
-      },
-      "kev": false,
-      "signals": [
-        "RCE"
-      ],
-      "priority": "P2",
-      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-0980"
-    },
-    {
-      "id": "CVE-2025-9572",
-      "published": "2026-02-27T08:17:06.373",
-      "modified": "2026-11-26T21:17:14.257",
-      "description": "n authorization flaw in Foreman's GraphQL API allows low-privileged users to access metadata beyond their assigned permissions. Unlike the REST API, which correctly enforces access controls, the GraphQL endpoint does not apply proper filtering, leading to an authorization bypass.",
-      "vendors": [
-        "Red Hat"
-      ],
-      "products": [
-        {
-          "vendor": "Red Hat",
-          "product": "satellite",
-          "version": "6.15",
-          "cpe": "cpe:2.3:a:redhat:satellite:6.15:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "satellite",
-          "version": "6.16",
-          "cpe": "cpe:2.3:a:redhat:satellite:6.16:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "satellite",
-          "version": "6.17",
-          "cpe": "cpe:2.3:a:redhat:satellite:6.17:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "satellite",
-          "version": "6.18",
-          "cpe": "cpe:2.3:a:redhat:satellite:6.18:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "satellite capsule",
-          "version": "6.15",
-          "cpe": "cpe:2.3:a:redhat:satellite_capsule:6.15:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "satellite capsule",
-          "version": "6.16",
-          "cpe": "cpe:2.3:a:redhat:satellite_capsule:6.16:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "satellite capsule",
-          "version": "6.17",
-          "cpe": "cpe:2.3:a:redhat:satellite_capsule:6.17:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "satellite capsule",
-          "version": "6.18",
-          "cpe": "cpe:2.3:a:redhat:satellite_capsule:6.18:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux",
-          "version": "9.0",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux:9.0:*:*:*:*:*:*:*"
-        }
-      ],
-      "cpes": [
-        "cpe:2.3:a:theforeman:foreman:*:*:*:*:*:*:*:*",
-        "cpe:2.3:a:redhat:satellite:6.15:*:*:*:*:*:*:*",
-        "cpe:2.3:a:redhat:satellite:6.16:*:*:*:*:*:*:*",
-        "cpe:2.3:a:redhat:satellite:6.17:*:*:*:*:*:*:*",
-        "cpe:2.3:a:redhat:satellite:6.18:*:*:*:*:*:*:*",
-        "cpe:2.3:a:redhat:satellite_capsule:6.15:*:*:*:*:*:*:*",
-        "cpe:2.3:a:redhat:satellite_capsule:6.16:*:*:*:*:*:*:*",
-        "cpe:2.3:a:redhat:satellite_capsule:6.17:*:*:*:*:*:*:*",
-        "cpe:2.3:a:redhat:satellite_capsule:6.18:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux:9.0:*:*:*:*:*:*:*"
-      ],
-      "cvss": {
-        "score": 5.0,
-        "severity": "MEDIUM",
-        "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:C/C:L/I:N/A:N"
-      },
-      "kev": false,
-      "signals": [],
-      "priority": "P3",
-      "url": "https://nvd.nist.gov/vuln/detail/CVE-2025-9572"
-    },
-    {
-      "id": "CVE-2024-9676",
-      "published": "2024-10-15T16:15:06.933",
-      "modified": "2026-11-26T21:17:08.030",
-      "description": "A vulnerability was found in Podman, Buildah, and CRI-O. A symlink traversal vulnerability in the containers/storage library can cause Podman, Buildah, and CRI-O to hang and result in a denial of service via OOM kill when running a malicious image using an automatically assigned user namespace (`--userns=auto` in Podman and Buildah). The containers/storage library will read /etc/passwd inside the container, but does not properly validate if that file is a symlink, which can be used to cause the library to read an arbitrary file on the host.",
-      "vendors": [
-        "Red Hat"
-      ],
-      "products": [
-        {
-          "vendor": "Red Hat",
-          "product": "openshift container platform",
-          "version": "4.12",
-          "cpe": "cpe:2.3:a:redhat:openshift_container_platform:4.12:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "openshift container platform",
-          "version": "4.13",
-          "cpe": "cpe:2.3:a:redhat:openshift_container_platform:4.13:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "openshift container platform",
-          "version": "4.14",
-          "cpe": "cpe:2.3:a:redhat:openshift_container_platform:4.14:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "openshift container platform",
-          "version": "4.15",
-          "cpe": "cpe:2.3:a:redhat:openshift_container_platform:4.15:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "openshift container platform",
-          "version": "4.16",
-          "cpe": "cpe:2.3:a:redhat:openshift_container_platform:4.16:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "openshift container platform",
-          "version": "4.17",
-          "cpe": "cpe:2.3:a:redhat:openshift_container_platform:4.17:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "openshift container platform for arm64",
-          "version": "4.12",
-          "cpe": "cpe:2.3:a:redhat:openshift_container_platform_for_arm64:4.12:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "openshift container platform for arm64",
-          "version": "4.13",
-          "cpe": "cpe:2.3:a:redhat:openshift_container_platform_for_arm64:4.13:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "openshift container platform for arm64",
-          "version": "4.14",
-          "cpe": "cpe:2.3:a:redhat:openshift_container_platform_for_arm64:4.14:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "openshift container platform for arm64",
-          "version": "4.15",
-          "cpe": "cpe:2.3:a:redhat:openshift_container_platform_for_arm64:4.15:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "openshift container platform for arm64",
-          "version": "4.16",
-          "cpe": "cpe:2.3:a:redhat:openshift_container_platform_for_arm64:4.16:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "openshift container platform for ibm z",
-          "version": "4.12",
-          "cpe": "cpe:2.3:a:redhat:openshift_container_platform_for_ibm_z:4.12:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "openshift container platform for ibm z",
-          "version": "4.13",
-          "cpe": "cpe:2.3:a:redhat:openshift_container_platform_for_ibm_z:4.13:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "openshift container platform for ibm z",
-          "version": "4.14",
-          "cpe": "cpe:2.3:a:redhat:openshift_container_platform_for_ibm_z:4.14:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "openshift container platform for ibm z",
-          "version": "4.15",
-          "cpe": "cpe:2.3:a:redhat:openshift_container_platform_for_ibm_z:4.15:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "openshift container platform for ibm z",
-          "version": "4.16",
-          "cpe": "cpe:2.3:a:redhat:openshift_container_platform_for_ibm_z:4.16:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "openshift container platform for linuxone",
-          "version": "4.12",
-          "cpe": "cpe:2.3:a:redhat:openshift_container_platform_for_linuxone:4.12:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "openshift container platform for linuxone",
-          "version": "4.13",
-          "cpe": "cpe:2.3:a:redhat:openshift_container_platform_for_linuxone:4.13:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "openshift container platform for linuxone",
-          "version": "4.14",
-          "cpe": "cpe:2.3:a:redhat:openshift_container_platform_for_linuxone:4.14:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "openshift container platform for linuxone",
-          "version": "4.15",
-          "cpe": "cpe:2.3:a:redhat:openshift_container_platform_for_linuxone:4.15:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "openshift container platform for linuxone",
-          "version": "4.16",
-          "cpe": "cpe:2.3:a:redhat:openshift_container_platform_for_linuxone:4.16:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "openshift container platform for power",
-          "version": "4.12",
-          "cpe": "cpe:2.3:a:redhat:openshift_container_platform_for_power:4.12:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "openshift container platform for power",
-          "version": "4.13",
-          "cpe": "cpe:2.3:a:redhat:openshift_container_platform_for_power:4.13:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "openshift container platform for power",
-          "version": "4.14",
-          "cpe": "cpe:2.3:a:redhat:openshift_container_platform_for_power:4.14:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "openshift container platform for power",
-          "version": "4.15",
-          "cpe": "cpe:2.3:a:redhat:openshift_container_platform_for_power:4.15:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "openshift container platform for power",
-          "version": "4.16",
-          "cpe": "cpe:2.3:a:redhat:openshift_container_platform_for_power:4.16:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux",
-          "version": "9.0",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux:9.0:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux eus",
-          "version": "9.4",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux_eus:9.4:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux for arm 64",
-          "version": "9.0_aarch64",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux_for_arm_64:9.0_aarch64:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux for arm 64 eus",
-          "version": "9.4_aarch64",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux_for_arm_64_eus:9.4_aarch64:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux for ibm z systems",
-          "version": "9.0_s390x",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux_for_ibm_z_systems:9.0_s390x:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux for ibm z systems eus",
-          "version": "9.4_s390x",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux_for_ibm_z_systems_eus:9.4_s390x:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux for power little endian",
-          "version": "9.0_ppc64le",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux_for_power_little_endian:9.0_ppc64le:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux for power little endian eus",
-          "version": "9.4_ppc64le",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux_for_power_little_endian_eus:9.4_ppc64le:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux server aus",
-          "version": "9.4",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux_server_aus:9.4:*:*:*:*:*:*:*"
-        },
-        {
-          "vendor": "Red Hat",
-          "product": "enterprise linux server for power little endian update services for sap solutions",
-          "version": "9.4_ppc64le",
-          "cpe": "cpe:2.3:o:redhat:enterprise_linux_server_for_power_little_endian_update_services_for_sap_solutions:9.4_ppc64le:*:*:*:*:*:*:*"
-        }
-      ],
-      "cpes": [
-        "cpe:2.3:a:redhat:openshift_container_platform:4.12:*:*:*:*:*:*:*",
-        "cpe:2.3:a:redhat:openshift_container_platform:4.13:*:*:*:*:*:*:*",
-        "cpe:2.3:a:redhat:openshift_container_platform:4.14:*:*:*:*:*:*:*",
-        "cpe:2.3:a:redhat:openshift_container_platform:4.15:*:*:*:*:*:*:*",
-        "cpe:2.3:a:redhat:openshift_container_platform:4.16:*:*:*:*:*:*:*",
-        "cpe:2.3:a:redhat:openshift_container_platform:4.17:*:*:*:*:*:*:*",
-        "cpe:2.3:a:redhat:openshift_container_platform_for_arm64:4.12:*:*:*:*:*:*:*",
-        "cpe:2.3:a:redhat:openshift_container_platform_for_arm64:4.13:*:*:*:*:*:*:*",
-        "cpe:2.3:a:redhat:openshift_container_platform_for_arm64:4.14:*:*:*:*:*:*:*",
-        "cpe:2.3:a:redhat:openshift_container_platform_for_arm64:4.15:*:*:*:*:*:*:*",
-        "cpe:2.3:a:redhat:openshift_container_platform_for_arm64:4.16:*:*:*:*:*:*:*",
-        "cpe:2.3:a:redhat:openshift_container_platform_for_ibm_z:4.12:*:*:*:*:*:*:*",
-        "cpe:2.3:a:redhat:openshift_container_platform_for_ibm_z:4.13:*:*:*:*:*:*:*",
-        "cpe:2.3:a:redhat:openshift_container_platform_for_ibm_z:4.14:*:*:*:*:*:*:*",
-        "cpe:2.3:a:redhat:openshift_container_platform_for_ibm_z:4.15:*:*:*:*:*:*:*",
-        "cpe:2.3:a:redhat:openshift_container_platform_for_ibm_z:4.16:*:*:*:*:*:*:*",
-        "cpe:2.3:a:redhat:openshift_container_platform_for_linuxone:4.12:*:*:*:*:*:*:*",
-        "cpe:2.3:a:redhat:openshift_container_platform_for_linuxone:4.13:*:*:*:*:*:*:*",
-        "cpe:2.3:a:redhat:openshift_container_platform_for_linuxone:4.14:*:*:*:*:*:*:*",
-        "cpe:2.3:a:redhat:openshift_container_platform_for_linuxone:4.15:*:*:*:*:*:*:*",
-        "cpe:2.3:a:redhat:openshift_container_platform_for_linuxone:4.16:*:*:*:*:*:*:*",
-        "cpe:2.3:a:redhat:openshift_container_platform_for_power:4.12:*:*:*:*:*:*:*",
-        "cpe:2.3:a:redhat:openshift_container_platform_for_power:4.13:*:*:*:*:*:*:*",
-        "cpe:2.3:a:redhat:openshift_container_platform_for_power:4.14:*:*:*:*:*:*:*",
-        "cpe:2.3:a:redhat:openshift_container_platform_for_power:4.15:*:*:*:*:*:*:*",
-        "cpe:2.3:a:redhat:openshift_container_platform_for_power:4.16:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux:9.0:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux_eus:9.4:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux_for_arm_64:9.0_aarch64:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux_for_arm_64_eus:9.4_aarch64:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux_for_ibm_z_systems:9.0_s390x:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux_for_ibm_z_systems_eus:9.4_s390x:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux_for_power_little_endian:9.0_ppc64le:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux_for_power_little_endian_eus:9.4_ppc64le:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux_server_aus:9.4:*:*:*:*:*:*:*",
-        "cpe:2.3:o:redhat:enterprise_linux_server_for_power_little_endian_update_services_for_sap_solutions:9.4_ppc64le:*:*:*:*:*:*:*"
-      ],
-      "cvss": {
-        "score": 6.5,
-        "severity": "MEDIUM",
-        "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:N/I:N/A:H"
-      },
-      "kev": false,
-      "signals": [
-        "DOS"
-      ],
-      "priority": "P3",
-      "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-9676"
     }
   ],
   "kev": [
@@ -33703,11 +32565,11 @@
   ],
   "statistics": {
     "total_relevant_cves": 1000,
-    "critical": 61,
-    "high": 536,
-    "medium": 364,
+    "critical": 63,
+    "high": 535,
+    "medium": 357,
     "kev": 2,
-    "p1": 43,
-    "p2": 555
+    "p1": 45,
+    "p2": 554
   }
 }
