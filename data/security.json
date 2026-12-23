@@ -1,6 +1,26 @@
 {
-  "updated": "2026-12-23T03:09:05.292151+00:00",
+  "updated": "2026-12-23T10:01:30.858726+00:00",
   "cves": [
+    {
+      "id": "CVE-2026-156001",
+      "published": "2026-12-20T21:16:32.270",
+      "modified": "2026-12-23T09:18:09.280",
+      "description": "A flaw was found in the Red Hat Trusted Artifact Signer (RHTAS) operator. On clusters where OLMv0 role aggregation is enabled, a user with namespace-scoped edit or admin permissions can create RHTAS custom resources that reference components in other namespaces. The controller resolves those references with its own cluster-wide permissions, without checking the requesting user's access to the target namespace, and copies the referenced components' public trust material and identity configuration (certificate chains, public keys, OIDC issuer settings, service addresses) into objects in the user's own namespace, where the user can read them. A Rekor or CTlog resource can also point at a Trillian instance in another namespace, causing the operator to create a new transparency-log tree in that instance's database. Creating a Securesign resource additionally triggers deletion of legacy segment-backup RBAC objects whose names derive from the resource's namespace. Secret references are resolved only in the custom resource's own namespace, so private keys are not disclosed across namespaces. No path to cluster-administrator privileges was identified.",
+      "vendors": [
+        "Red Hat"
+      ],
+      "products": [],
+      "cpes": [],
+      "cvss": {
+        "score": 6.4,
+        "severity": "MEDIUM",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:C/C:L/I:L/A:N"
+      },
+      "kev": false,
+      "signals": [],
+      "priority": "P3",
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-156001"
+    },
     {
       "id": "CVE-2026-108469",
       "published": "2026-11-10T19:18:13.973",
@@ -47989,26 +48009,6 @@
       ],
       "priority": "P3",
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-147426"
-    },
-    {
-      "id": "CVE-2026-141964",
-      "published": "2026-12-14T13:17:48.750",
-      "modified": "2026-12-16T21:21:29.917",
-      "description": "Joomla Extension - joomlacontenteditor.net - Iframe and embed sandbox bypass in the Media plugin in Joomla Content Editor (JCE) 2.9.72-2.9.99.16, 3.0.0-3.0.7 - The Media plugin could output iframe, object and embed elements loading content from another origin without a sandbox, as a crafted iframe URL could bypass the \"Local Only\" and \"Supported Media\" settings and elements nested in video or audio elements were not checked against the plugin settings.",
-      "vendors": [
-        "Microsoft"
-      ],
-      "products": [],
-      "cpes": [],
-      "cvss": {
-        "score": 1.8,
-        "severity": "LOW",
-        "vector": "CVSS:4.0/AV:N/AC:L/AT:P/PR:H/UI:A/VC:N/VI:N/VA:N/SC:N/SI:L/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X"
-      },
-      "kev": false,
-      "signals": [],
-      "priority": "P4",
-      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-141964"
     }
   ],
   "kev": [
@@ -49880,7 +49880,7 @@
     "total_relevant_cves": 1000,
     "critical": 90,
     "high": 513,
-    "medium": 342,
+    "medium": 343,
     "kev": 11,
     "p1": 45,
     "p2": 558
