@@ -1,6 +1,48 @@
 {
-  "updated": "2026-12-24T02:39:32.435837+00:00",
+  "updated": "2026-12-24T09:25:55.762437+00:00",
   "cves": [
+    {
+      "id": "CVE-2026-159278",
+      "published": "2026-12-24T09:18:11.407",
+      "modified": "2026-12-24T09:18:11.407",
+      "description": "PlaywrightCapture, a browser-based capture library used by Lookyloo, contains an improper access control vulnerability in its route interception logic. The library uses Playwright route handlers to block access to local files (file:// URLs) and local network resources during page capture. However, these route handlers were registered on individual pages via page.route() rather than on the browser context via page.context.route(). When a submitted HTML document opens a new window (e.g., via window.open()), the new window is a separate page that does not inherit the page-level route interception, allowing it to access local files such as /etc/passwd or configuration files containing credentials (e.g., config/generic.json with admin passwords in plain text). The captured content, including the file contents, is recorded in the HAR archive and made available for download by the submitting user via the export endpoint. This affects Lookyloo deployments that accept anonymous document submissions, as the vulnerability requires no authentication to exploit. The same bypass also allows new windows to reach web services on the internal network.",
+      "vendors": [
+        "Microsoft"
+      ],
+      "products": [],
+      "cpes": [],
+      "cvss": {
+        "score": 9.2,
+        "severity": "CRITICAL",
+        "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:N/VA:N/SC:H/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X"
+      },
+      "kev": false,
+      "signals": [
+        "REMOTE"
+      ],
+      "priority": "P1",
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-159278"
+    },
+    {
+      "id": "CVE-2026-107876",
+      "published": "2026-12-24T08:19:31.410",
+      "modified": "2026-12-24T08:19:31.410",
+      "description": "NextGen Healthcare Mirth Connect Administrator Launcher before 1.6.1 on macOS writes the title element of a server-supplied JNLP file to a JVM options file without neutralizing line breaks. A malicious server, or an attacker able to modify the JNLP response, can add arbitrary Java Virtual Machine options, which can lead to code execution as the user who launches the connection. Writing the added options to the file was demonstrated; code execution on macOS was not demonstrated.",
+      "vendors": [
+        "Apple"
+      ],
+      "products": [],
+      "cpes": [],
+      "cvss": {
+        "score": 8.3,
+        "severity": "HIGH",
+        "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:C/C:H/I:H/A:H"
+      },
+      "kev": false,
+      "signals": [],
+      "priority": "P2",
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-107876"
+    },
     {
       "id": "CVE-2026-159204",
       "published": "2026-12-24T02:18:35.407",
@@ -51149,134 +51191,6 @@
       ],
       "priority": "P2",
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-135336"
-    },
-    {
-      "id": "CVE-2026-135344",
-      "published": "2026-12-08T18:22:34.367",
-      "modified": "2026-12-17T13:50:53.470",
-      "description": "Heap-based buffer overflow in Microsoft Office Excel allows an unauthorized attacker to execute code over a network.",
-      "vendors": [
-        "Microsoft"
-      ],
-      "products": [
-        {
-          "vendor": "Microsoft",
-          "product": "365 apps",
-          "version": "-",
-          "cpe": "cpe:2.3:a:microsoft:365_apps:-:*:*:*:enterprise:*:x86:*"
-        },
-        {
-          "vendor": "Microsoft",
-          "product": "microsoft 365",
-          "version": "-",
-          "cpe": "cpe:2.3:a:microsoft:microsoft_365:-:*:*:*:*:macos:*:*"
-        },
-        {
-          "vendor": "Microsoft",
-          "product": "office 2021",
-          "version": "-",
-          "cpe": "cpe:2.3:a:microsoft:office_2021:-:*:*:*:ltsc:macos:-:*"
-        },
-        {
-          "vendor": "Microsoft",
-          "product": "office 2024",
-          "version": "-",
-          "cpe": "cpe:2.3:a:microsoft:office_2024:-:*:*:*:ltsc:macos:-:*"
-        },
-        {
-          "vendor": "Microsoft",
-          "product": "office online server",
-          "version": "*",
-          "cpe": "cpe:2.3:a:microsoft:office_online_server:*:*:*:*:*:*:*:*"
-        }
-      ],
-      "cpes": [
-        "cpe:2.3:a:microsoft:365_apps:-:*:*:*:enterprise:*:x64:*",
-        "cpe:2.3:a:microsoft:365_apps:-:*:*:*:enterprise:*:x86:*",
-        "cpe:2.3:a:microsoft:microsoft_365:-:*:*:*:*:macos:*:*",
-        "cpe:2.3:a:microsoft:office_2021:-:*:*:*:ltsc:-:x64:*",
-        "cpe:2.3:a:microsoft:office_2021:-:*:*:*:ltsc:-:x86:*",
-        "cpe:2.3:a:microsoft:office_2021:-:*:*:*:ltsc:macos:-:*",
-        "cpe:2.3:a:microsoft:office_2024:-:*:*:*:ltsc:-:x64:*",
-        "cpe:2.3:a:microsoft:office_2024:-:*:*:*:ltsc:-:x86:*",
-        "cpe:2.3:a:microsoft:office_2024:-:*:*:*:ltsc:macos:-:*",
-        "cpe:2.3:a:microsoft:office_online_server:*:*:*:*:*:*:*:*"
-      ],
-      "cvss": {
-        "score": 8.8,
-        "severity": "HIGH",
-        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H"
-      },
-      "kev": false,
-      "signals": [
-        "REMOTE"
-      ],
-      "priority": "P2",
-      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-135344"
-    },
-    {
-      "id": "CVE-2026-141582",
-      "published": "2026-12-08T18:23:14.440",
-      "modified": "2026-12-17T13:50:01.133",
-      "description": "Heap-based buffer overflow in Microsoft Office Excel allows an unauthorized attacker to execute code over a network.",
-      "vendors": [
-        "Microsoft"
-      ],
-      "products": [
-        {
-          "vendor": "Microsoft",
-          "product": "365 apps",
-          "version": "-",
-          "cpe": "cpe:2.3:a:microsoft:365_apps:-:*:*:*:enterprise:*:x86:*"
-        },
-        {
-          "vendor": "Microsoft",
-          "product": "microsoft 365",
-          "version": "-",
-          "cpe": "cpe:2.3:a:microsoft:microsoft_365:-:*:*:*:*:macos:*:*"
-        },
-        {
-          "vendor": "Microsoft",
-          "product": "office 2021",
-          "version": "-",
-          "cpe": "cpe:2.3:a:microsoft:office_2021:-:*:*:*:ltsc:macos:-:*"
-        },
-        {
-          "vendor": "Microsoft",
-          "product": "office 2024",
-          "version": "-",
-          "cpe": "cpe:2.3:a:microsoft:office_2024:-:*:*:*:ltsc:macos:-:*"
-        },
-        {
-          "vendor": "Microsoft",
-          "product": "office online server",
-          "version": "*",
-          "cpe": "cpe:2.3:a:microsoft:office_online_server:*:*:*:*:*:*:*:*"
-        }
-      ],
-      "cpes": [
-        "cpe:2.3:a:microsoft:365_apps:-:*:*:*:enterprise:*:x64:*",
-        "cpe:2.3:a:microsoft:365_apps:-:*:*:*:enterprise:*:x86:*",
-        "cpe:2.3:a:microsoft:microsoft_365:-:*:*:*:*:macos:*:*",
-        "cpe:2.3:a:microsoft:office_2021:-:*:*:*:ltsc:-:x64:*",
-        "cpe:2.3:a:microsoft:office_2021:-:*:*:*:ltsc:-:x86:*",
-        "cpe:2.3:a:microsoft:office_2021:-:*:*:*:ltsc:macos:-:*",
-        "cpe:2.3:a:microsoft:office_2024:-:*:*:*:ltsc:-:x64:*",
-        "cpe:2.3:a:microsoft:office_2024:-:*:*:*:ltsc:-:x86:*",
-        "cpe:2.3:a:microsoft:office_2024:-:*:*:*:ltsc:macos:-:*",
-        "cpe:2.3:a:microsoft:office_online_server:*:*:*:*:*:*:*:*"
-      ],
-      "cvss": {
-        "score": 8.8,
-        "severity": "HIGH",
-        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H"
-      },
-      "kev": false,
-      "signals": [
-        "REMOTE"
-      ],
-      "priority": "P2",
-      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-141582"
     }
   ],
   "kev": [
@@ -53150,11 +53064,11 @@
   ],
   "statistics": {
     "total_relevant_cves": 1000,
-    "critical": 85,
-    "high": 528,
+    "critical": 86,
+    "high": 527,
     "medium": 333,
     "kev": 11,
-    "p1": 43,
-    "p2": 570
+    "p1": 44,
+    "p2": 569
   }
 }
