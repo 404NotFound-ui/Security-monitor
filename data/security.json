@@ -1,6 +1,66 @@
 {
-  "updated": "2026-12-27T02:19:04.578593+00:00",
+  "updated": "2026-12-27T09:15:19.748112+00:00",
   "cves": [
+    {
+      "id": "CVE-2026-55802",
+      "published": "2026-12-27T06:18:08.137",
+      "modified": "2026-12-27T06:18:08.137",
+      "description": "MinIO AIStor from RELEASE.2022-04-29T01-27-09Z and before RELEASE.2026-05-28T20-50-32Z does not validate the iss (issuer) claim of a JWT presented to the STS AssumeRoleWithWebIdentity and AssumeRoleWithClientGrants actions when more than one OpenID Connect provider is configured. Signing keys from all configured providers are held in a single map indexed only by kid, and the token is checked only for its signature and for an aud or azp claim containing the target provider's Client ID. An attacker who can obtain a JWT from one configured provider whose aud or azp claim contains another provider's Client ID, for example by controlling that provider or by using a provider feature that lets clients choose the audience, can exchange it for STS credentials under the other provider's role policy. Where a configured provider assigns policies from a token claim, an attacker who controls the token's claims can obtain credentials for any policy defined on the cluster, including administrative policies. Deployments with a single OpenID Connect provider are not affected.",
+      "vendors": [
+        "Microsoft"
+      ],
+      "products": [],
+      "cpes": [],
+      "cvss": {
+        "score": 8.7,
+        "severity": "HIGH",
+        "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X"
+      },
+      "kev": false,
+      "signals": [],
+      "priority": "P2",
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-55802"
+    },
+    {
+      "id": "CVE-2026-155234",
+      "published": "2026-12-27T06:18:06.810",
+      "modified": "2026-12-27T06:18:06.810",
+      "description": "The SSO for Entra ID WordPress plugin before 4.0.0 does not verify that the email address returned by Microsoft Graph for the signed-in Entra ID user belongs to a domain verified in that user's tenant before matching it to a WordPress account and logging the visitor in. On sites configured with a multi-tenant directory value (common or organizations), this could allow unauthenticated attackers controlling any Entra ID tenant to log in as any user, including administrators, by setting the mail attribute of a user in their own tenant to the victim's email address.",
+      "vendors": [
+        "Microsoft"
+      ],
+      "products": [],
+      "cpes": [],
+      "cvss": {
+        "score": null,
+        "severity": "UNKNOWN",
+        "vector": null
+      },
+      "kev": false,
+      "signals": [],
+      "priority": "P4",
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-155234"
+    },
+    {
+      "id": "CVE-2026-101164",
+      "published": "2026-12-27T06:18:02.033",
+      "modified": "2026-12-27T06:18:02.033",
+      "description": "The SVG Support WordPress plugin before 2.6.2 does not adequately sanitize uploaded SVG files, allowing users permitted to upload SVG files, such as authors when granted access in the SVG Support WordPress plugin before 2.6.2's settings, to perform Stored Cross-Site Scripting attacks against users opening the file in a WebKit-based browser such as Safari.",
+      "vendors": [
+        "Apple"
+      ],
+      "products": [],
+      "cpes": [],
+      "cvss": {
+        "score": null,
+        "severity": "UNKNOWN",
+        "vector": null
+      },
+      "kev": false,
+      "signals": [],
+      "priority": "P4",
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-101164"
+    },
     {
       "id": "CVE-2026-160419",
       "published": "2026-12-26T22:18:42.083",
@@ -47660,66 +47720,6 @@
       "signals": [],
       "priority": "P3",
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-154876"
-    },
-    {
-      "id": "CVE-2026-154130",
-      "published": "2026-12-16T14:20:10.873",
-      "modified": "2026-12-17T18:18:31.350",
-      "description": "A flaw was found in OpenShift's image signature import controller in openshift-controller-manager. The controller uses five shared workers cluster-wide and applies a 60-second timeout with up to five retries to each signature fetch. A project user who can import images from a trusted registry that holds signature requests open can occupy all workers and delay signature imports for other projects. Ten such imports delayed another project by approximately 82-117 seconds; twenty imports delayed it by approximately 231 seconds. The delay self-heals after retries complete.",
-      "vendors": [
-        "Red Hat"
-      ],
-      "products": [],
-      "cpes": [],
-      "cvss": {
-        "score": 5.0,
-        "severity": "MEDIUM",
-        "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:C/C:N/I:N/A:L"
-      },
-      "kev": false,
-      "signals": [],
-      "priority": "P3",
-      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-154130"
-    },
-    {
-      "id": "CVE-2026-151083",
-      "published": "2026-12-17T15:24:38.483",
-      "modified": "2026-12-17T18:18:28.513",
-      "description": "Mysqlnd over-reads in greeting and column definition packets.\n\nThe MySQL native driver (mysqlnd), used by mysqli and PDO_MySQL, reads past the end of a server greeting packet that ends inside the authentication scramble, and of a result set column definition packet that is one byte short. A malicious or compromised MySQL server, or an attacker impersonating it, can recover up to 11 bytes of stale stack or heap memory per connection from the mysql_native_password response of the client if it knows the account password or its stored hash, and can learn whether one byte after a column definition has a specific value. No memory is written.\n\nThis issue affects PHP versions before 8.2.37, 8.3.* before 8.3.38, 8.4.* before 8.4.29, 8.5.* before 8.5.14 and 8.6.* before 8.6.1.",
-      "vendors": [
-        "Microsoft"
-      ],
-      "products": [],
-      "cpes": [],
-      "cvss": {
-        "score": 6.9,
-        "severity": "MEDIUM",
-        "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:L/VI:N/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X"
-      },
-      "kev": false,
-      "signals": [],
-      "priority": "P3",
-      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-151083"
-    },
-    {
-      "id": "CVE-2026-151070",
-      "published": "2026-12-17T15:24:38.317",
-      "modified": "2026-12-17T18:18:28.390",
-      "description": "MySQL string escaping bypass with the gb18030 charset can lead to SQL injection.\n\nThe MySQL native driver (mysqlnd) does not escape a gb18030 lead byte that is not followed by a valid continuation, so the MySQL server can combine it with the backslash that PHP adds in front of a following quote. On a connection that uses the gb18030 character set, an attacker who controls a string that is escaped with mysqli_real_escape_string() or PDO::quote(), or bound to a PDO_MySQL emulated prepared statement (the default), can end the string literal and inject SQL, which can expose or modify data in the database. Statements prepared on the server and other connection character sets are not affected.\n\nThis issue affects PHP versions before 8.2.37, 8.3.* before 8.3.38, 8.4.* before 8.4.29, 8.5.* before 8.5.14 and 8.6.* before 8.6.1.",
-      "vendors": [
-        "Microsoft"
-      ],
-      "products": [],
-      "cpes": [],
-      "cvss": {
-        "score": 9.3,
-        "severity": "CRITICAL",
-        "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X"
-      },
-      "kev": false,
-      "signals": [],
-      "priority": "P2",
-      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-151070"
     }
   ],
   "kev": [
@@ -49593,9 +49593,9 @@
   ],
   "statistics": {
     "total_relevant_cves": 1000,
-    "critical": 83,
-    "high": 518,
-    "medium": 345,
+    "critical": 82,
+    "high": 519,
+    "medium": 343,
     "kev": 9,
     "p1": 41,
     "p2": 560
