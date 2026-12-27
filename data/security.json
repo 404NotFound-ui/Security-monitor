@@ -1,6 +1,86 @@
 {
-  "updated": "2026-12-27T09:15:19.748112+00:00",
+  "updated": "2026-12-27T20:56:17.059669+00:00",
   "cves": [
+    {
+      "id": "CVE-2026-147699",
+      "published": "2026-12-27T20:19:37.327",
+      "modified": "2026-12-27T20:19:37.327",
+      "description": "A bug in the client-side implementation in sshd-core in Apache MINA SSHD, versions < 2.21.0 and 3.0.0-M1 to 3.0.0-M7, can enable a man-in-the-middle attacker to trick the client into accepting data from the attacker before the initial key exchange is done.\n\n\n\n\nApache MINA SSHD is a Java library for client- and server-side SSH.\n\n\n\n\nThis vulnerability affects only the client side of Apache MINA SSHD. The client session will not be able to write any data (and the attacker thus not be able to see any data from the client) because the initial key exchange is stalled. But in some circumstances an attacker would be able to send channel data to the client, which the client would process not as part of the key exchange but as channel data.\n\n\n\n\nUsers are recommended to upgrade to versions 2.21.0 or 3.0.0-M8, which fix this issue.",
+      "vendors": [
+        "Microsoft"
+      ],
+      "products": [],
+      "cpes": [],
+      "cvss": {
+        "score": 5.9,
+        "severity": "MEDIUM",
+        "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:N/A:N"
+      },
+      "kev": false,
+      "signals": [],
+      "priority": "P3",
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-147699"
+    },
+    {
+      "id": "CVE-2026-149385",
+      "published": "2026-12-27T19:18:10.883",
+      "modified": "2026-12-27T19:18:10.987",
+      "description": "The Microsoft Azure provider's GCSToAzureBlobStorageOperator and S3ToAzureBlobStorageOperator built destination blob names from source object names without rejecting `..` segments. Someone able to create objects in the source GCS or S3 bucket could make the operator write blobs outside the configured blob prefix, including into other containers the Azure connection can write to, when the operator ran. Users are advised to upgrade to apache-airflow-providers-microsoft-azure 15.6.0 or later.",
+      "vendors": [
+        "Microsoft"
+      ],
+      "products": [],
+      "cpes": [],
+      "cvss": {
+        "score": null,
+        "severity": "UNKNOWN",
+        "vector": null
+      },
+      "kev": false,
+      "signals": [],
+      "priority": "P4",
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-149385"
+    },
+    {
+      "id": "CVE-2026-159672",
+      "published": "2026-12-27T18:19:22.683",
+      "modified": "2026-12-27T18:19:22.847",
+      "description": "Missing Authorization vulnerability in WPMU DEV Defender Security defender-security allows Exploiting Incorrectly Configured Access Control Security Levels.This issue affects Defender Security: from n/a before 6.5.0.1.",
+      "vendors": [
+        "Microsoft"
+      ],
+      "products": [],
+      "cpes": [],
+      "cvss": {
+        "score": 4.3,
+        "severity": "MEDIUM",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:N/I:L/A:N"
+      },
+      "kev": false,
+      "signals": [],
+      "priority": "P3",
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-159672"
+    },
+    {
+      "id": "CVE-2026-157141",
+      "published": "2026-12-27T18:19:18.160",
+      "modified": "2026-12-27T18:19:18.303",
+      "description": "Improper Neutralization of Script-Related HTML Tags in a Web Page (Basic XSS) vulnerability in BasePress Knowledge Base documentation & wiki plugin – BasePress basepress allows Code Injection.This issue affects Knowledge Base documentation & wiki plugin – BasePress: from n/a before 2.17.2.",
+      "vendors": [
+        "Microsoft"
+      ],
+      "products": [],
+      "cpes": [],
+      "cvss": {
+        "score": 5.3,
+        "severity": "MEDIUM",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N"
+      },
+      "kev": false,
+      "signals": [],
+      "priority": "P3",
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-157141"
+    },
     {
       "id": "CVE-2026-55802",
       "published": "2026-12-27T06:18:08.137",
@@ -47636,90 +47716,6 @@
       "signals": [],
       "priority": "P3",
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-145697"
-    },
-    {
-      "id": "CVE-2026-136811",
-      "published": "2026-12-08T21:21:23.600",
-      "modified": "2026-12-17T18:20:05.267",
-      "description": "On affected VeloCloud Edge software, Remote Diagnostics does not correctly validate the input of certain remote diagnostic tests. An authenticated user with access to Remote Diagnostics either via API calls or VeloCloud Orchestrator GUI can send a specially crafted request to execute arbitrary operating-system commands on the affected Edge device. Successful exploitation gives the attacker full control of the targeted Edge, including the ability to read sensitive data, modify software and configuration, intercept or redirect network traffic, and disrupt Edge availability.",
-      "vendors": [
-        "Microsoft"
-      ],
-      "products": [],
-      "cpes": [],
-      "cvss": {
-        "score": 8.7,
-        "severity": "HIGH",
-        "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X"
-      },
-      "kev": false,
-      "signals": [
-        "REMOTE"
-      ],
-      "priority": "P2",
-      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-136811"
-    },
-    {
-      "id": "CVE-2026-136817",
-      "published": "2026-12-08T21:21:24.810",
-      "modified": "2026-12-17T18:20:05.267",
-      "description": "On affected versions of the Arista Edge Threat Management - Arista Next Generation Firewall (NGFW), an authenticated administrator with access to the NGFW Administration Interface can perform a command injection via a malformed backup file, resulting in full compromise of the NGFW system.",
-      "vendors": [
-        "Microsoft"
-      ],
-      "products": [],
-      "cpes": [],
-      "cvss": {
-        "score": 8.6,
-        "severity": "HIGH",
-        "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:H/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X"
-      },
-      "kev": false,
-      "signals": [],
-      "priority": "P2",
-      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-136817"
-    },
-    {
-      "id": "CVE-2026-136818",
-      "published": "2026-12-08T21:21:25.007",
-      "modified": "2026-12-17T18:20:05.267",
-      "description": "A license-state handling vulnerability exists in Arista Edge Threat Management – Arista NG Firewall (NGFW). During a disruption of the access to Arista License Service, affected releases may lose usable license state and deactivate security applications, such as Firewall, Intrusion Prevention (IPS), Threat Prevention, Web Filter, and Application Control, even when the appliance has valid subscriptions. Depending on the installed applications and configuration, network traffic may continue to pass without the security controls normally provided by those applications.",
-      "vendors": [
-        "Microsoft"
-      ],
-      "products": [],
-      "cpes": [],
-      "cvss": {
-        "score": 6.3,
-        "severity": "MEDIUM",
-        "vector": "CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:N/VC:N/VI:N/VA:L/SC:L/SI:L/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X"
-      },
-      "kev": false,
-      "signals": [
-        "REMOTE"
-      ],
-      "priority": "P3",
-      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-136818"
-    },
-    {
-      "id": "CVE-2026-154876",
-      "published": "2026-12-17T17:20:42.283",
-      "modified": "2026-12-17T18:18:33.730",
-      "description": "A vulnerability was identified in Malwarebytes 5.7.3.376 on Windows. Affected is the function DoDbMaintenanceHook in the library UpdateControllerImpl.dll of the component MBAMService Update Controller. Such manipulation leads to uncontrolled search path. The attack needs to be performed locally. The attack requires a high level of complexity. The exploitability is told to be difficult. The exploit is publicly available and might be used. The vendor was contacted early about this disclosure but did not respond in any way.",
-      "vendors": [
-        "Microsoft"
-      ],
-      "products": [],
-      "cpes": [],
-      "cvss": {
-        "score": 6.4,
-        "severity": "MEDIUM",
-        "vector": "CVSS:4.0/AV:L/AC:H/AT:N/PR:L/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:P/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X"
-      },
-      "kev": false,
-      "signals": [],
-      "priority": "P3",
-      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-154876"
     }
   ],
   "kev": [
@@ -49594,10 +49590,10 @@
   "statistics": {
     "total_relevant_cves": 1000,
     "critical": 82,
-    "high": 519,
-    "medium": 343,
+    "high": 517,
+    "medium": 344,
     "kev": 9,
     "p1": 41,
-    "p2": 560
+    "p2": 558
   }
 }
