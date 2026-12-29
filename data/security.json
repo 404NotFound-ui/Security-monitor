@@ -1,10 +1,30 @@
 {
-  "updated": "2026-12-29T17:33:26.905043+00:00",
+  "updated": "2026-12-29T22:51:29.935411+00:00",
   "cves": [
+    {
+      "id": "CVE-2026-162277",
+      "published": "2026-12-29T22:19:39.577",
+      "modified": "2026-12-29T22:19:39.577",
+      "description": "Glob matches files using patterns the shell uses. From 14.0.6 until 14.0.8 and 15.0.1, the fix for CVE-2026-144291 is incomplete when windowsPathsNoEscape or allowWindowsEscape: false is set. In that mode, src/ignore.ts escapes literal braces in the root or cwd path as the character classes [{] and [}]. However, the default bundled entry points, dist/esm/index.min.js and dist/commonjs/index.min.js, include minimatch 11.0.5, whose braceExpand() does not recognize these classes. A root path containing a comma brace set, such as a{7,8}, is therefore still brace-expanded when the ignore pattern is re-parsed, and the absolute ignore pattern no longer matches. Files that the caller explicitly excluded are then returned. The unbundled glob/raw entry point is affected only when the installed minimatch is older than 11.0.8. This issue is fixed in versions 14.0.8 and 15.0.1.",
+      "vendors": [
+        "Microsoft"
+      ],
+      "products": [],
+      "cpes": [],
+      "cvss": {
+        "score": 6.3,
+        "severity": "MEDIUM",
+        "vector": "CVSS:4.0/AV:N/AC:H/AT:P/PR:N/UI:N/VC:L/VI:N/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X"
+      },
+      "kev": false,
+      "signals": [],
+      "priority": "P3",
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-162277"
+    },
     {
       "id": "CVE-2026-161995",
       "published": "2026-12-29T17:19:43.930",
-      "modified": "2026-12-29T17:19:43.930",
+      "modified": "2026-12-29T22:19:32.370",
       "description": "Taskosaur before 0.1.5 contains an authorization bypass vulnerability in ProjectInboxService.updateInbox() that allows registered users to set any user as defaultAssigneeId and receive their full user record. Attackers can obtain a victim's id via organization invites, then exchange the leaked plaintext refresh token for a session as the victim, including the instance administrator.",
       "vendors": [
         "Microsoft"
@@ -20,6 +40,239 @@
       "signals": [],
       "priority": "P2",
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-161995"
+    },
+    {
+      "id": "CVE-2026-155544",
+      "published": "2026-12-28T22:19:22.323",
+      "modified": "2026-12-29T22:19:28.240",
+      "description": "Template::Provider versions before 3.107 for Perl allow reading files outside INCLUDE_PATH on Windows and Cygwin via backslash parent-directory elements in a template name.\n\nTemplate::Provider loads and compiles templates for Template Toolkit.\n\nWith the RELATIVE option off, the default, fetch() and load() refuse a template name containing ../ but treat a backslash as an ordinary character. On Windows and Cygwin a name such as ..\\secret.txt passes that check and is joined to an INCLUDE_PATH directory as a path to its parent.\n\nAn attacker who controls a template name can read files outside INCLUDE_PATH through INSERT, or have them processed as templates through process(), INCLUDE, PROCESS or WRAPPER.",
+      "vendors": [
+        "Microsoft"
+      ],
+      "products": [],
+      "cpes": [],
+      "cvss": {
+        "score": 6.5,
+        "severity": "MEDIUM",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:N/A:N"
+      },
+      "kev": false,
+      "signals": [],
+      "priority": "P3",
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-155544"
+    },
+    {
+      "id": "CVE-2026-93350",
+      "published": "2026-12-29T21:18:51.090",
+      "modified": "2026-12-29T21:18:51.263",
+      "description": "Onyx before 5.0.0 contains a server-side request forgery vulnerability in the Web Connector that allows users with connector management permission to make the server fetch internal resources. The connector validates only the initial crawl URL against its SSRF protection, while the HEAD and PDF download requests in _do_scrape() follow HTTP redirects without re-validating the destination and the Playwright branch navigates to the redirect target before checking it. Attackers can point a connector at a server they control that redirects to cloud metadata, loopback, or private network addresses, and the fetched content is indexed into the searchable knowledge base.",
+      "vendors": [
+        "Microsoft"
+      ],
+      "products": [],
+      "cpes": [],
+      "cvss": {
+        "score": 6.1,
+        "severity": "MEDIUM",
+        "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:H/UI:N/VC:N/VI:N/VA:N/SC:H/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X"
+      },
+      "kev": false,
+      "signals": [
+        "REMOTE"
+      ],
+      "priority": "P3",
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-93350"
+    },
+    {
+      "id": "CVE-2026-147699",
+      "published": "2026-12-27T20:19:37.327",
+      "modified": "2026-12-29T21:18:40.350",
+      "description": "A bug in the client-side implementation in sshd-core in Apache MINA SSHD, versions < 2.21.0 and 3.0.0-M1 to 3.0.0-M7, can enable a man-in-the-middle attacker to trick the client into accepting data from the attacker before the initial key exchange is done.\n\n\n\n\nApache MINA SSHD is a Java library for client- and server-side SSH.\n\n\n\n\nThis vulnerability affects only the client side of Apache MINA SSHD. The client session will not be able to write any data (and the attacker thus not be able to see any data from the client) because the initial key exchange is stalled. But in some circumstances an attacker would be able to send channel data to the client, which the client would process not as part of the key exchange but as channel data.\n\n\n\n\nUsers are recommended to upgrade to versions 2.21.0 or 3.0.0-M8, which fix this issue.",
+      "vendors": [
+        "Microsoft"
+      ],
+      "products": [],
+      "cpes": [],
+      "cvss": {
+        "score": 5.9,
+        "severity": "MEDIUM",
+        "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:N/A:N"
+      },
+      "kev": false,
+      "signals": [],
+      "priority": "P3",
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-147699"
+    },
+    {
+      "id": "CVE-2026-146888",
+      "published": "2026-12-18T16:18:01.110",
+      "modified": "2026-12-29T21:18:40.173",
+      "description": "A command injection vulnerability in the Audio, Web, and Video (AWV) conferencing component of Mitel MiCollab through 10.3 (10.3.0.18) could allow an unauthenticated remote attacker with prior knowledge of an active conference call identifier to execute arbitrary commands within the context of the system due to insufficient parameter sanitization. A successful exploit could allow the attacker to achieve remote code execution, with impacts to the confidentiality, integrity, and availability of the system. It was exploited in the wild in December 2026.",
+      "vendors": [
+        "Microsoft"
+      ],
+      "products": [],
+      "cpes": [
+        "cpe:2.3:a:mitel:micollab:*:*:*:*:*:-:*:*"
+      ],
+      "cvss": {
+        "score": 9.0,
+        "severity": "CRITICAL",
+        "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:C/C:H/I:H/A:H"
+      },
+      "kev": true,
+      "signals": [
+        "RCE",
+        "REMOTE"
+      ],
+      "priority": "P1",
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-146888"
+    },
+    {
+      "id": "CVE-2025-9491",
+      "published": "2025-08-26T17:15:41.337",
+      "modified": "2026-12-29T21:18:35.097",
+      "description": "Microsoft Windows LNK File UI Misrepresentation Remote Code Execution Vulnerability. This vulnerability allows remote attackers to execute arbitrary code on affected installations of Microsoft Windows. User interaction is required to exploit this vulnerability in that the target must visit a malicious page or open a malicious file.\n\nThe specific flaw exists within the handling of .LNK files. Crafted data in an .LNK file can cause hazardous content in the file to be invisible to a user who inspects the file via the Windows-provided user interface. An attacker can leverage this vulnerability to execute code in the context of the current user. Was ZDI-CAN-25373.",
+      "vendors": [
+        "Microsoft"
+      ],
+      "products": [
+        {
+          "vendor": "Microsoft",
+          "product": "windows 11 23h2",
+          "version": "10.0.22631.4169",
+          "cpe": "cpe:2.3:o:microsoft:windows_11_23h2:10.0.22631.4169:*:*:*:*:*:x64:*"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:o:microsoft:windows_11_23h2:10.0.22631.4169:*:*:*:*:*:x64:*"
+      ],
+      "cvss": {
+        "score": 4.6,
+        "severity": "MEDIUM",
+        "vector": "CVSS:4.0/AV:L/AC:L/AT:N/PR:N/UI:A/VC:N/VI:L/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X"
+      },
+      "kev": false,
+      "signals": [
+        "RCE",
+        "REMOTE"
+      ],
+      "priority": "P3",
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2025-9491"
+    },
+    {
+      "id": "CVE-2023-26114",
+      "published": "2023-03-23T05:15:16.927",
+      "modified": "2026-12-29T21:18:34.147",
+      "description": "Versions of the package code-server before 4.10.1 are vulnerable to Missing Origin Validation in WebSockets handshakes. Exploiting this vulnerability can allow an adversary in specific scenarios to access data from and connect to the code-server instance.",
+      "vendors": [
+        "Apple"
+      ],
+      "products": [],
+      "cpes": [
+        "cpe:2.3:a:coder:code-server:*:*:*:*:*:*:*:*"
+      ],
+      "cvss": {
+        "score": 8.2,
+        "severity": "HIGH",
+        "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:C/C:H/I:H/A:L"
+      },
+      "kev": false,
+      "signals": [],
+      "priority": "P2",
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2023-26114"
+    },
+    {
+      "id": "CVE-2026-149385",
+      "published": "2026-12-27T19:18:10.883",
+      "modified": "2026-12-29T20:19:15.150",
+      "description": "The Microsoft Azure provider's GCSToAzureBlobStorageOperator and S3ToAzureBlobStorageOperator built destination blob names from source object names without rejecting `..` segments. Someone able to create objects in the source GCS or S3 bucket could make the operator write blobs outside the configured blob prefix, including into other containers the Azure connection can write to, when the operator ran. Users are advised to upgrade to apache-airflow-providers-microsoft-azure 15.6.0 or later.",
+      "vendors": [
+        "Microsoft"
+      ],
+      "products": [],
+      "cpes": [],
+      "cvss": {
+        "score": 9.1,
+        "severity": "CRITICAL",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:N"
+      },
+      "kev": false,
+      "signals": [],
+      "priority": "P2",
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-149385"
+    },
+    {
+      "id": "CVE-2026-136763",
+      "published": "2026-12-29T20:19:11.800",
+      "modified": "2026-12-29T20:19:11.800",
+      "description": "Issue summary: A server that uses GOST key exchange cipher suites and requests\na client certificate may complete a renegotiation without a CertificateVerify\nmessage, because a flag set during the GOST key exchange is not cleared for\nthe next handshake.\n\nImpact summary: A client able to perform the GOST key exchange, against a\nserver configured with GOST cipher suites and client certificate\nauthentication, can present any certificate the server trusts in a\nrenegotiation and be accepted as its owner without holding the corresponding\nprivate key.\n\nCWE: CWE-295: Improper Certificate Validation\n\nDescription: In a TLS 1.2 or earlier handshake that requests a client\ncertificate, the client proves possession of its private key with a\nCertificateVerify message. When the GOST key exchange is used, the client's\ncertificate key is used in the key exchange itself, so the key exchange handler\nsets a flag recording that CertificateVerify may be skipped. OpenSSL does not\nclear that flag when the connection is renegotiated, so the second handshake\ncompletes without a CertificateVerify message.\n\nOnly servers that use GOST key exchange cipher suites through the GOST engine,\non TLS 1.2 or earlier, and request a client certificate in every handshake\nreach this code. The default OpenSSL TLS implementation does not offer GOST\ncipher suites; an application must load the GOST engine and configure them.\n\nAn attacker who meets both conditions can present any certificate the server\ntrusts in the renegotiation and be treated as its owner without the private\nkey. The non-default configuration and the rare server application scenario\nlimit the severity.\n\nFIPS impact: no\nThe affected code is outside the FIPS module boundary.",
+      "vendors": [
+        "Microsoft"
+      ],
+      "products": [],
+      "cpes": [],
+      "cvss": {
+        "score": null,
+        "severity": "UNKNOWN",
+        "vector": null
+      },
+      "kev": false,
+      "signals": [],
+      "priority": "P4",
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-136763"
+    },
+    {
+      "id": "CVE-2026-76532",
+      "published": "2026-11-19T20:17:52.357",
+      "modified": "2026-12-29T19:57:51.630",
+      "description": "In Splunk Enterprise versions below 10.6.1, 10.4.5, 10.2.9, 10.0.12, and 9.4.17, a user who does not hold the \"admin\" or \"power\" Splunk roles could view credentials configured for email notifications in a saved search shared with that user.\nThe vulnerability is possible when email notifications use authentication credentials because the Saved Searches Representational State Transfer (REST) API returns those credentials in clear text.\nFor more information see Search endpoint descriptions (https://help.splunk.com/en/splunk-enterprise/leverage-rest-apis/rest-api-reference/10.6/search-endpoints/search-endpoint-descriptions), Manage knowledge object permissions (https://help.splunk.com/en/splunk-enterprise/manage-knowledge-objects/knowledge-management-manual/10.6/get-started-with-knowledge-objects/manage-knowledge-object-permissions), and Email notification action (https://help.splunk.com/en/splunk-enterprise/alert-and-respond/alerting-manual/10.6/configure-alert-actions/email-notification-action) in the Splunk documentation.",
+      "vendors": [
+        "Microsoft"
+      ],
+      "products": [],
+      "cpes": [
+        "cpe:2.3:a:splunk:splunk:*:*:*:*:enterprise:*:*:*"
+      ],
+      "cvss": {
+        "score": 4.3,
+        "severity": "MEDIUM",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:L/I:N/A:N"
+      },
+      "kev": false,
+      "signals": [],
+      "priority": "P3",
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-76532"
+    },
+    {
+      "id": "CVE-2026-76534",
+      "published": "2026-11-19T20:17:52.607",
+      "modified": "2026-12-29T19:51:54.043",
+      "description": "In Splunk Enterprise for Windows versions below 10.4.4, 10.2.8, 10.0.11, and 9.4.16, a user that holds a role with the edit_user capability could create multiple user accounts that share the same user directory. This could expose user-specific configuration between those accounts, let one account modify configuration used by another account, or disrupt features that depend on separate user directories.\nThe vulnerability is caused by improper validation of usernames before Splunk Enterprise performs Windows filesystem operations. Windows removes trailing periods from directory names, so distinct usernames can resolve to the same user directory.\nFor more information see Define roles on the Splunk platform with capabilities (https://help.splunk.com/en/splunk-enterprise/administer/manage-users-and-security/10.6/manage-splunk-platform-users-and-roles/define-roles-on-the-splunk-platform-with-capabilities) in the Splunk documentation.",
+      "vendors": [
+        "Microsoft"
+      ],
+      "products": [
+        {
+          "vendor": "Microsoft",
+          "product": "windows",
+          "version": "-",
+          "cpe": "cpe:2.3:o:microsoft:windows:-:*:*:*:*:*:*:*"
+        }
+      ],
+      "cpes": [
+        "cpe:2.3:a:splunk:splunk:*:*:*:*:enterprise:*:*:*",
+        "cpe:2.3:o:microsoft:windows:-:*:*:*:*:*:*:*"
+      ],
+      "cvss": {
+        "score": 4.7,
+        "severity": "MEDIUM",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:H/UI:N/S:U/C:L/I:L/A:L"
+      },
+      "kev": false,
+      "signals": [],
+      "priority": "P3",
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-76534"
     },
     {
       "id": "CVE-2026-161970",
@@ -10511,46 +10764,6 @@
       "signals": [],
       "priority": "P2",
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-55800"
-    },
-    {
-      "id": "CVE-2026-147699",
-      "published": "2026-12-27T20:19:37.327",
-      "modified": "2026-12-27T20:19:37.327",
-      "description": "A bug in the client-side implementation in sshd-core in Apache MINA SSHD, versions < 2.21.0 and 3.0.0-M1 to 3.0.0-M7, can enable a man-in-the-middle attacker to trick the client into accepting data from the attacker before the initial key exchange is done.\n\n\n\n\nApache MINA SSHD is a Java library for client- and server-side SSH.\n\n\n\n\nThis vulnerability affects only the client side of Apache MINA SSHD. The client session will not be able to write any data (and the attacker thus not be able to see any data from the client) because the initial key exchange is stalled. But in some circumstances an attacker would be able to send channel data to the client, which the client would process not as part of the key exchange but as channel data.\n\n\n\n\nUsers are recommended to upgrade to versions 2.21.0 or 3.0.0-M8, which fix this issue.",
-      "vendors": [
-        "Microsoft"
-      ],
-      "products": [],
-      "cpes": [],
-      "cvss": {
-        "score": 5.9,
-        "severity": "MEDIUM",
-        "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:N/A:N"
-      },
-      "kev": false,
-      "signals": [],
-      "priority": "P3",
-      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-147699"
-    },
-    {
-      "id": "CVE-2026-149385",
-      "published": "2026-12-27T19:18:10.883",
-      "modified": "2026-12-27T19:18:10.987",
-      "description": "The Microsoft Azure provider's GCSToAzureBlobStorageOperator and S3ToAzureBlobStorageOperator built destination blob names from source object names without rejecting `..` segments. Someone able to create objects in the source GCS or S3 bucket could make the operator write blobs outside the configured blob prefix, including into other containers the Azure connection can write to, when the operator ran. Users are advised to upgrade to apache-airflow-providers-microsoft-azure 15.6.0 or later.",
-      "vendors": [
-        "Microsoft"
-      ],
-      "products": [],
-      "cpes": [],
-      "cvss": {
-        "score": null,
-        "severity": "UNKNOWN",
-        "vector": null
-      },
-      "kev": false,
-      "signals": [],
-      "priority": "P4",
-      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-149385"
     },
     {
       "id": "CVE-2026-159672",
@@ -33864,31 +34077,6 @@
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-141777"
     },
     {
-      "id": "CVE-2026-146888",
-      "published": "2026-12-18T16:18:01.110",
-      "modified": "2026-12-21T14:52:19.930",
-      "description": "A command injection vulnerability in the Audio, Web, and Video (AWV) conferencing component of Mitel MiCollab through 10.3 (10.3.0.18) could allow an unauthenticated remote attacker with prior knowledge of an active conference call identifier to execute arbitrary commands within the context of the system due to insufficient parameter sanitization. A successful exploit could allow the attacker to achieve remote code execution, with impacts to the confidentiality, integrity, and availability of the system. It was exploited in the wild in December 2026.",
-      "vendors": [
-        "Microsoft"
-      ],
-      "products": [],
-      "cpes": [
-        "cpe:2.3:a:mitel:micollab:*:*:*:*:*:-:*:*"
-      ],
-      "cvss": {
-        "score": 9.0,
-        "severity": "CRITICAL",
-        "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:C/C:H/I:H/A:H"
-      },
-      "kev": true,
-      "signals": [
-        "RCE",
-        "REMOTE"
-      ],
-      "priority": "P1",
-      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-146888"
-    },
-    {
       "id": "CVE-2026-141788",
       "published": "2026-12-09T07:21:37.163",
       "modified": "2026-12-21T14:40:57.347",
@@ -45375,254 +45563,6 @@
       "signals": [],
       "priority": "P2",
       "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-125478"
-    },
-    {
-      "id": "CVE-2026-125480",
-      "published": "2026-12-08T18:20:24.650",
-      "modified": "2026-12-17T22:34:57.913",
-      "description": "Use after free in Windows Isolation Session Service allows an authorized attacker to elevate privileges locally.",
-      "vendors": [
-        "Microsoft"
-      ],
-      "products": [
-        {
-          "vendor": "Microsoft",
-          "product": "windows 11 24h2",
-          "version": "*",
-          "cpe": "cpe:2.3:o:microsoft:windows_11_24h2:*:*:*:*:*:*:x64:*"
-        },
-        {
-          "vendor": "Microsoft",
-          "product": "windows 11 25h2",
-          "version": "*",
-          "cpe": "cpe:2.3:o:microsoft:windows_11_25h2:*:*:*:*:*:*:x64:*"
-        },
-        {
-          "vendor": "Microsoft",
-          "product": "windows 11 26h1",
-          "version": "*",
-          "cpe": "cpe:2.3:o:microsoft:windows_11_26h1:*:*:*:*:*:*:x64:*"
-        },
-        {
-          "vendor": "Microsoft",
-          "product": "windows 11 26h2",
-          "version": "*",
-          "cpe": "cpe:2.3:o:microsoft:windows_11_26h2:*:*:*:*:*:*:x64:*"
-        }
-      ],
-      "cpes": [
-        "cpe:2.3:o:microsoft:windows_11_24h2:*:*:*:*:*:*:arm64:*",
-        "cpe:2.3:o:microsoft:windows_11_24h2:*:*:*:*:*:*:x64:*",
-        "cpe:2.3:o:microsoft:windows_11_25h2:*:*:*:*:*:*:arm64:*",
-        "cpe:2.3:o:microsoft:windows_11_25h2:*:*:*:*:*:*:x64:*",
-        "cpe:2.3:o:microsoft:windows_11_26h1:*:*:*:*:*:*:arm64:*",
-        "cpe:2.3:o:microsoft:windows_11_26h1:*:*:*:*:*:*:x64:*",
-        "cpe:2.3:o:microsoft:windows_11_26h2:*:*:*:*:*:*:arm64:*",
-        "cpe:2.3:o:microsoft:windows_11_26h2:*:*:*:*:*:*:x64:*"
-      ],
-      "cvss": {
-        "score": 7.0,
-        "severity": "HIGH",
-        "vector": "CVSS:3.1/AV:L/AC:H/PR:L/UI:N/S:U/C:H/I:H/A:H"
-      },
-      "kev": false,
-      "signals": [],
-      "priority": "P2",
-      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-125480"
-    },
-    {
-      "id": "CVE-2026-130294",
-      "published": "2026-12-08T18:21:57.110",
-      "modified": "2026-12-17T22:32:23.620",
-      "description": "Missing authorization in Microsoft Office SharePoint allows an authorized attacker to elevate privileges over a network.",
-      "vendors": [
-        "Microsoft"
-      ],
-      "products": [
-        {
-          "vendor": "Microsoft",
-          "product": "sharepoint server",
-          "version": "*",
-          "cpe": "cpe:2.3:a:microsoft:sharepoint_server:*:*:*:*:subscription:*:*:*"
-        }
-      ],
-      "cpes": [
-        "cpe:2.3:a:microsoft:sharepoint_server:*:*:*:*:subscription:*:*:*"
-      ],
-      "cvss": {
-        "score": 4.3,
-        "severity": "MEDIUM",
-        "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:N/I:L/A:N"
-      },
-      "kev": false,
-      "signals": [
-        "REMOTE"
-      ],
-      "priority": "P3",
-      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-130294"
-    },
-    {
-      "id": "CVE-2026-134111",
-      "published": "2026-12-08T18:22:21.053",
-      "modified": "2026-12-17T22:20:59.113",
-      "description": "Exposure of sensitive information to an unauthorized actor in Azure SQL Database allows an authorized attacker to disclose information over a network.",
-      "vendors": [
-        "Microsoft"
-      ],
-      "products": [
-        {
-          "vendor": "Microsoft",
-          "product": "sql server 2022",
-          "version": "*",
-          "cpe": "cpe:2.3:a:microsoft:sql_server_2022:*:*:*:*:*:*:x64:*"
-        },
-        {
-          "vendor": "Microsoft",
-          "product": "sql server 2025",
-          "version": "*",
-          "cpe": "cpe:2.3:a:microsoft:sql_server_2025:*:*:*:*:*:*:x64:*"
-        }
-      ],
-      "cpes": [
-        "cpe:2.3:a:microsoft:sql_server_2022:*:*:*:*:*:*:x64:*",
-        "cpe:2.3:a:microsoft:sql_server_2025:*:*:*:*:*:*:x64:*"
-      ],
-      "cvss": {
-        "score": 6.5,
-        "severity": "MEDIUM",
-        "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:N/A:N"
-      },
-      "kev": false,
-      "signals": [
-        "REMOTE",
-        "INFORMATION_DISCLOSURE"
-      ],
-      "priority": "P3",
-      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-134111"
-    },
-    {
-      "id": "CVE-2026-19528",
-      "published": "2026-12-17T15:26:21.750",
-      "modified": "2026-12-17T22:18:15.257",
-      "description": "Deserialization of untrusted data in the OIDC authorization persistence flow in Federal Office of Information Technology, Systems and Telecommunication (FOITT) trustbroker.swiss versions 1.12.0 through 1.14.0 allows a remote attacker who can complete an OIDC authorization flow to execute arbitrary operating-system commands with the privileges of the trustbroker.swiss service account, via crafted authorization parameters that trigger unsafe polymorphic deserialization and attacker-controlled Spring XML loading during authorization-code exchange.",
-      "vendors": [
-        "Microsoft"
-      ],
-      "products": [],
-      "cpes": [],
-      "cvss": {
-        "score": 7.7,
-        "severity": "HIGH",
-        "vector": "CVSS:4.0/AV:A/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:H/SI:H/SA:H/E:U/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X"
-      },
-      "kev": false,
-      "signals": [
-        "REMOTE"
-      ],
-      "priority": "P2",
-      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-19528"
-    },
-    {
-      "id": "CVE-2026-154999",
-      "published": "2026-12-17T15:26:13.040",
-      "modified": "2026-12-17T22:18:14.133",
-      "description": "### Summary\n\nA path traversal vulnerability exists on Windows when using the non-default configuration options `UPLOAD_DIR` and `UPLOAD_KEEP_FILENAME=True`. An attacker can write uploaded files outside `UPLOAD_DIR` by crafting a filename that retains a Windows drive prefix after `os.path.basename()` (for example `x:D:evil.txt` or `x/C:evil.txt`). This is an incomplete fix for [GHSA-wp53-j4wj-2cfg](https://github.com/Kludex/python-multipart/security/advisories/GHSA-wp53-j4wj-2cfg) (`CVE-2026-24486`).\n\n### Details\n\n`File` confines the client's filename with `os.path.basename()`. On Windows, `basename()` strips only a single leading path or drive prefix, leaving a drive-relative filename that causes `os.path.join()` to discard `UPLOAD_DIR`:\n\n```python\nntpath.basename(b\"x:D:evil.txt\") == b\"D:evil.txt\"\nntpath.join(b\"C:\\\\srv\\\\uploads\", b\"D:evil.txt\") == b\"D:evil.txt\"\n\nntpath.basename(b\"x/C:evil.txt\") == b\"C:evil.txt\"\nntpath.join(b\"uploads\", b\"C:evil.txt\") == b\"C:evil.txt\"\n```\n\nThe resulting path is passed to `open(path, \"w+b\")`. The file lands in the process working directory when `UPLOAD_DIR` is relative or a UNC path, or in the current working directory of another drive when `UPLOAD_DIR` is absolute on a different drive, overwriting any existing file with that name. The filename cannot contain directory components, so the attacker cannot target arbitrary subdirectories.\n\n### Impact\n\nArbitrary file creation or overwrite outside `UPLOAD_DIR` (in the current working directory of the target drive), with attacker-controlled filename and content ([CWE-22](https://cwe.mitre.org/data/definitions/22.html)).\n\nYou are only affected if all of the following are true:\n\n- The application runs on Windows\n- `UPLOAD_DIR` is set\n- `UPLOAD_KEEP_FILENAME` is set to `True`\n- The uploaded file exceeds `MAX_MEMORY_FILE_SIZE` (triggering a flush to disk)\n\nThe default configuration and POSIX systems are not vulnerable. **Starlette and FastAPI are not affected**, because they do not use the `File` class. Real-world exposure is very low: in practice very few production Python web deployments run on Windows, and even fewer use `File` directly with `UPLOAD_KEEP_FILENAME=True`.\n\n### Mitigation\n\nUpgrade to `python-multipart` `0.0.36` or later, which strips all leading Windows drive prefixes after `os.path.basename()`, or leave `UPLOAD_KEEP_FILENAME` set to `False`.",
-      "vendors": [
-        "Microsoft"
-      ],
-      "products": [],
-      "cpes": [],
-      "cvss": {
-        "score": 5.9,
-        "severity": "MEDIUM",
-        "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:H/A:N"
-      },
-      "kev": false,
-      "signals": [],
-      "priority": "P3",
-      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-154999"
-    },
-    {
-      "id": "CVE-2026-126666",
-      "published": "2026-12-17T15:22:21.497",
-      "modified": "2026-12-17T22:17:57.133",
-      "description": "Insecure direct object reference (IDOR) in the space booking module ('/Modulos/VentaServicios/Alquileres/ReservaEspacios') of i2A CronosWeb 25.00.00.15. The application does not verify that the authenticated user is authorized to access the requested resource. An authenticated attacker could manipulate the resource identifier to access other users' bookings.",
-      "vendors": [
-        "Apple"
-      ],
-      "products": [],
-      "cpes": [],
-      "cvss": {
-        "score": 8.6,
-        "severity": "HIGH",
-        "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X"
-      },
-      "kev": false,
-      "signals": [],
-      "priority": "P2",
-      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-126666"
-    },
-    {
-      "id": "CVE-2026-134119",
-      "published": "2026-12-08T18:22:22.577",
-      "modified": "2026-12-17T22:15:43.450",
-      "description": "Use of uninitialized resource in Azure SQL Database allows an authorized attacker to disclose information over a network.",
-      "vendors": [
-        "Microsoft"
-      ],
-      "products": [
-        {
-          "vendor": "Microsoft",
-          "product": "sql server 2025",
-          "version": "*",
-          "cpe": "cpe:2.3:a:microsoft:sql_server_2025:*:*:*:*:*:*:x64:*"
-        }
-      ],
-      "cpes": [
-        "cpe:2.3:a:microsoft:sql_server_2025:*:*:*:*:*:*:x64:*"
-      ],
-      "cvss": {
-        "score": 6.5,
-        "severity": "MEDIUM",
-        "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:N/A:N"
-      },
-      "kev": false,
-      "signals": [
-        "REMOTE"
-      ],
-      "priority": "P3",
-      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-134119"
-    },
-    {
-      "id": "CVE-2026-134120",
-      "published": "2026-12-08T18:22:22.803",
-      "modified": "2026-12-17T22:15:14.363",
-      "description": "Operation on a resource after expiration or release in Azure SQL Database allows an authorized attacker to deny service over a network.",
-      "vendors": [
-        "Microsoft"
-      ],
-      "products": [
-        {
-          "vendor": "Microsoft",
-          "product": "sql server 2025",
-          "version": "*",
-          "cpe": "cpe:2.3:a:microsoft:sql_server_2025:*:*:*:*:*:*:x64:*"
-        }
-      ],
-      "cpes": [
-        "cpe:2.3:a:microsoft:sql_server_2025:*:*:*:*:*:*:x64:*"
-      ],
-      "cvss": {
-        "score": 5.3,
-        "severity": "MEDIUM",
-        "vector": "CVSS:3.1/AV:N/AC:H/PR:L/UI:N/S:U/C:N/I:N/A:H"
-      },
-      "kev": false,
-      "signals": [
-        "REMOTE"
-      ],
-      "priority": "P3",
-      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-134120"
     }
   ],
   "kev": [
@@ -46234,6 +46174,7 @@
     "CVE-2020-14882",
     "CVE-2020-14883",
     "CVE-2020-15069",
+    "CVE-2020-15175",
     "CVE-2020-15415",
     "CVE-2020-15505",
     "CVE-2020-15999",
@@ -47301,6 +47242,7 @@
     "CVE-2026-146879",
     "CVE-2026-146888",
     "CVE-2026-147577",
+    "CVE-2026-149358",
     "CVE-2026-151754",
     "CVE-2026-152070",
     "CVE-2026-152079",
@@ -47315,6 +47257,7 @@
     "CVE-2026-156441",
     "CVE-2026-156442",
     "CVE-2026-1603",
+    "CVE-2026-161211",
     "CVE-2026-16232",
     "CVE-2026-16812",
     "CVE-2026-1731",
@@ -47412,6 +47355,7 @@
     "CVE-2026-49869",
     "CVE-2026-50522",
     "CVE-2026-50751",
+    "CVE-2026-52728",
     "CVE-2026-5281",
     "CVE-2026-52910",
     "CVE-2026-53266",
@@ -47499,11 +47443,11 @@
   ],
   "statistics": {
     "total_relevant_cves": 1000,
-    "critical": 74,
-    "high": 531,
-    "medium": 334,
+    "critical": 75,
+    "high": 529,
+    "medium": 335,
     "kev": 7,
     "p1": 39,
-    "p2": 566
+    "p2": 565
   }
 }
